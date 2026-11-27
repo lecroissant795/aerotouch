@@ -144,20 +144,20 @@ export const OrderStatusPage: React.FC = () => {
           },
           { 
             label: 'Shipped', 
-            date: data.status === 'Shipped' || data.status === 'Out for Delivery' || data.status === 'Delivered' ? 'Shipped' : null,
-            completed: data.status === 'Shipped' || data.status === 'Out for Delivery' || data.status === 'Delivered', 
+            date: ['shipped', 'out_for_delivery', 'delivered'].includes(data.stage) ? 'Shipped' : null,
+            completed: ['shipped', 'out_for_delivery', 'delivered'].includes(data.stage),
             icon: Truck 
           },
           { 
             label: 'Out for Delivery', 
-            date: data.status === 'Out for Delivery' || data.status === 'Delivered' ? 'Out for delivery' : null,
-            completed: data.status === 'Out for Delivery' || data.status === 'Delivered', 
+            date: data.stage === 'out_for_delivery' || data.stage === 'delivered' ? 'Out for delivery' : null,
+            completed: data.stage === 'out_for_delivery' || data.stage === 'delivered',
             icon: Truck 
           },
           { 
             label: 'Delivered', 
-            date: data.status === 'Delivered' ? new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null,
-            completed: data.status === 'Delivered', 
+            date: data.stage === 'delivered' ? new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null,
+            completed: data.stage === 'delivered',
             icon: CheckCircle 
           },
         ]
