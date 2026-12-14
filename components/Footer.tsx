@@ -38,7 +38,7 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-16 text-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-16 text-center 3xl:max-w-6xl 3xl:mx-auto">
           <div>
             <h4 className="font-bold text-slate-900 mb-6 uppercase tracking-wider text-sm">Shop</h4>
             <ul className="space-y-3 text-sm text-slate-600">

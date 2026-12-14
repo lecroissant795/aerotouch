@@ -42,7 +42,7 @@ export const BundleKitCardsRow: React.FC<BundleKitCardsRowProps> = ({ kits, onKi
       <div
         ref={carouselRef}
         onScroll={updateActiveKitIndex}
-        className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 lg:grid-cols-4 md:overflow-visible md:px-0 md:pb-0"
+        className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 lg:grid-cols-4 3xl:grid-cols-[repeat(4,minmax(0,460px))] 3xl:justify-center md:overflow-visible md:px-0 md:pb-0"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
         {kits.map((kit) => (

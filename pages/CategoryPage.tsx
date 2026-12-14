@@ -153,13 +153,13 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
         {showBundleKits ? (
           <BundleKitCardsRow kits={bundleKits} onKitSelect={onKitSelect} onAddKitToCart={onAddKitToCart} />
         ) : loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6 6xl:grid-cols-7 gap-6">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="bg-slate-100 rounded-2xl h-[400px] animate-pulse" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6 6xl:grid-cols-7 gap-6">
             {products.map((product) => (
               <ProductCard
                 key={product.id}

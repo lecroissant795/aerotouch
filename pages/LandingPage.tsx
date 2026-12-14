@@ -16,6 +16,7 @@ import { LimitedTimeKits } from '../components/LimitedTimeKits';
 import { ValueProps } from '../components/ValueProps';
 import { ComparisonTable } from '../components/ComparisonTable';
 import { Star, Play, BadgeCheck, Globe, MoreHorizontal, ThumbsUp, Heart, Smile, MessageSquare, Share2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useHasOverflow } from '../hooks/useHasOverflow';
 import { reviewVideos } from '../utils/mediaUrls';
 import { FAQSection } from '../components/FAQSection';
 import { ReferralSection } from '../components/ReferralSection';
@@ -187,6 +188,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onProductSelect, onQui
   const [videoReviewSlideIndex, setVideoReviewSlideIndex] = useState(0);
   const videoReviewRefs = useRef<Record<number, HTMLVideoElement | null>>({});
   const videoReviewScrollRef = useRef<HTMLDivElement>(null);
+  const videoReviewHasOverflow = useHasOverflow(videoReviewScrollRef);
   const videoReviewCardRefs = useRef<(HTMLElement | null)[]>([]);
 
   const scrollVideoReviewTo = (index: number) => {
@@ -315,7 +317,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onProductSelect, onQui
                 <Play className="w-5 h-5 text-brand-orange fill-brand-orange" />
                 See It In Action
               </h3>
-              <div className="flex gap-2">
+              <div className={`flex gap-2 ${videoReviewHasOverflow ? '' : 'hidden'}`}>
                 <button type="button" onClick={() => scrollVideoReviewTo(videoReviewSlideIndex - 1)} className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center hover:bg-slate-50 transition-colors" aria-label="Previous reviews">
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -329,7 +331,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onProductSelect, onQui
           <div
             ref={videoReviewScrollRef}
             onScroll={handleVideoReviewScroll}
-            className="flex gap-4 overflow-x-auto pb-8 scrollbar-hide px-4 md:px-12 lg:px-24 snap-x snap-mandatory"
+            className="carousel-center flex gap-4 overflow-x-auto pb-8 scrollbar-hide px-4 md:px-12 lg:px-24 snap-x snap-mandatory"
           >
             {VIDEO_REVIEWS.map((video, index) => (
               <article
@@ -450,7 +452,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onProductSelect, onQui
           </div>
 
           {/* Carousel dots */}
-          <div className="flex justify-center gap-2 mt-6 pb-2" aria-hidden>
+          <div className={`flex justify-center gap-2 mt-6 pb-2 ${videoReviewHasOverflow ? '' : 'hidden'}`} aria-hidden>
             {[...Array(5)].map((_, dotIndex) => {
               const slideForDot = VIDEO_REVIEWS.length <= 1 ? 0 : Math.round((dotIndex / 4) * (VIDEO_REVIEWS.length - 1));
               const isActive = VIDEO_REVIEWS.length <= 1 ? dotIndex === 0 : Math.round((videoReviewSlideIndex / (VIDEO_REVIEWS.length - 1)) * 4) === dotIndex;

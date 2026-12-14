@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { ChevronLeft, ChevronRight, Info, Layers, Activity, Zap, ShieldCheck, Globe, Trophy, Star, Check, X, ThumbsUp, Smile, Truck, Gift, Flame, Heart, Timer, Sparkles, Play, BadgeCheck, MoreHorizontal, MessageSquare, Share2, Quote, Award, Shield, Droplets, Scissors, ArrowLeftRight, ShoppingBag, Users, Copy } from 'lucide-react';
+import { useHasOverflow } from '../hooks/useHasOverflow';
 import { ReferralSection } from './ReferralSection';
 import { GivingBackSection } from './GivingBackSection';
 import { ProductCard } from './ProductCard';
@@ -261,6 +262,8 @@ export const ProductTechSpecs: React.FC<ProductTechSpecsProps> = ({ currentProdu
   const videoReviewScrollRef = useRef<HTMLDivElement>(null);
   const videoReviewCardRefs = useRef<(HTMLElement | null)[]>([]);
   const textReviewScrollRef = useRef<HTMLDivElement>(null);
+  const videoReviewHasOverflow = useHasOverflow(videoReviewScrollRef);
+  const textReviewHasOverflow = useHasOverflow(textReviewScrollRef);
   const textReviewCardRefs = useRef<(HTMLElement | null)[]>([]);
   const TEXT_REVIEW_COUNT = 6;
   const REAL_RESULTS_BATCH_SIZE = 6;
@@ -628,7 +631,7 @@ export const ProductTechSpecs: React.FC<ProductTechSpecsProps> = ({ currentProdu
       {/* 2. Specs & Lifestyle Split */}
       <section id="best-for" className="bg-brand-dark text-white grid md:grid-cols-2 min-h-[700px] scroll-mt-24">
          {/* Left: Specs */}
-         <div className="p-12 lg:p-24 flex flex-col justify-center bg-brand-dark relative z-10">
+         <div className="p-12 lg:p-24 3xl:pl-[calc((100vw-1680px)/2+1.5rem)] 4xl:pl-[calc((100vw-1920px)/2+1.5rem)] 5xl:pl-[calc((100vw-2240px)/2+1.5rem)] 6xl:pl-[calc((100vw-2560px)/2+1.5rem)] flex flex-col justify-center bg-brand-dark relative z-10">
             <span className="text-brand-lime font-bold tracking-[0.2em] uppercase text-xs mb-4">Best For</span>
             <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight mb-12 leading-none">
                 Running, Walking,<br/>Training, Athletic<br/>Shoes
@@ -811,7 +814,7 @@ export const ProductTechSpecs: React.FC<ProductTechSpecsProps> = ({ currentProdu
                     <Play className="w-5 h-5 text-brand-orange fill-brand-orange" />
                     See It In Action
                     </h3>
-                    <div className="flex gap-2">
+                    <div className={`flex gap-2 ${videoReviewHasOverflow ? '' : 'hidden'}`}>
                     <button type="button" onClick={() => scrollVideoReviewTo(videoReviewSlideIndex - 1)} className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center hover:bg-slate-50 transition-colors" aria-label="Previous reviews">
                         <ChevronLeft className="w-5 h-5" />
                     </button>
@@ -825,7 +828,7 @@ export const ProductTechSpecs: React.FC<ProductTechSpecsProps> = ({ currentProdu
             <div
               ref={videoReviewScrollRef}
               onScroll={handleVideoReviewScroll}
-              className="flex gap-4 overflow-x-auto pb-8 scrollbar-hide px-4 md:px-12 lg:px-24 snap-x snap-mandatory"
+              className="carousel-center flex gap-4 overflow-x-auto pb-8 scrollbar-hide px-4 md:px-12 lg:px-24 snap-x snap-mandatory"
             >
             {VIDEO_REVIEWS.map((video, index) => (
                 <article
@@ -946,7 +949,7 @@ export const ProductTechSpecs: React.FC<ProductTechSpecsProps> = ({ currentProdu
             </div>
 
             {/* Carousel dots (5 dots) - same style as Categories */}
-            <div className="flex justify-center gap-2 mt-6 pb-2" aria-hidden>
+            <div className={`flex justify-center gap-2 mt-6 pb-2 ${videoReviewHasOverflow ? '' : 'hidden'}`} aria-hidden>
               {[...Array(5)].map((_, dotIndex) => {
                 const slideForDot = VIDEO_REVIEWS.length <= 1 ? 0 : Math.round((dotIndex / 4) * (VIDEO_REVIEWS.length - 1));
                 const isActive = VIDEO_REVIEWS.length <= 1 ? dotIndex === 0 : Math.round((videoReviewSlideIndex / (VIDEO_REVIEWS.length - 1)) * 4) === dotIndex;
@@ -970,7 +973,7 @@ export const ProductTechSpecs: React.FC<ProductTechSpecsProps> = ({ currentProdu
             <div
               ref={textReviewScrollRef}
               onScroll={handleTextReviewScroll}
-              className="flex gap-6 overflow-x-auto pb-8 scrollbar-hide px-4 md:px-12 lg:px-24 snap-x snap-mandatory"
+              className="carousel-center flex gap-6 overflow-x-auto pb-8 scrollbar-hide px-4 md:px-12 lg:px-24 snap-x snap-mandatory"
             >
                 {/* Review 1 – Michael T. */}
                 <div ref={(el) => { textReviewCardRefs.current[0] = el; }} className="flex-shrink-0 w-[min(100%,367px)] md:w-[389px] snap-center bg-white p-7 rounded-2xl border border-slate-200 flex flex-col shadow-sm hover:shadow-lg transition-shadow duration-300">
@@ -1124,7 +1127,7 @@ export const ProductTechSpecs: React.FC<ProductTechSpecsProps> = ({ currentProdu
             </div>
 
             {/* Carousel dots for text reviews - same style as Categories */}
-            <div className="flex justify-center gap-2 mt-6 pb-2" aria-hidden>
+            <div className={`flex justify-center gap-2 mt-6 pb-2 ${textReviewHasOverflow ? '' : 'hidden'}`} aria-hidden>
               {[...Array(TEXT_REVIEW_COUNT)].map((_, index) => (
                 <button
                   key={index}

@@ -268,11 +268,53 @@ fbq('track', 'PageView');
     .animate-glow-pulse {
       animation: glow-pulse 2.5s ease-in-out infinite;
     }
+
+    /*
+     * Wide-screen support (27"+ QHD, 34"+ ultrawide, 49" super-ultrawide).
+     * Tailwind's .container stops growing at 1536px, which leaves most of a
+     * 3440px ultrawide empty. Let it keep growing in steps. Containers that
+     * also carry an explicit max-w-* utility keep that narrower cap (the
+     * :not() also lifts specificity above the CDN's own .container rule).
+     */
+    @media (min-width: 1920px) {
+      .container:not([class*="max-w-"]) { max-width: 1680px; }
+    }
+    @media (min-width: 2560px) {
+      .container:not([class*="max-w-"]) { max-width: 1920px; }
+    }
+    @media (min-width: 3200px) {
+      .container:not([class*="max-w-"]) { max-width: 2240px; }
+    }
+    @media (min-width: 3800px) {
+      .container:not([class*="max-w-"]) { max-width: 2560px; }
+    }
+
+    /*
+     * Horizontal carousels: center the slides when they all fit (wide screens).
+     * Auto margins soak up the free space and collapse to 0 once the track
+     * overflows, so scrolling still starts at the first slide on small screens.
+     */
+    .carousel-center > :first-child { margin-left: auto; }
+    .carousel-center > :last-child { margin-right: auto; }
   </style>
   <script>
     tailwind.config = {
       theme: {
+        // Keep .container on Tailwind's default steps; wide-screen growth is
+        // handled by the stepped rules in the <style> block above.
+        container: {
+          screens: { sm: '640px', md: '768px', lg: '1024px', xl: '1280px', '2xl': '1536px' },
+        },
         extend: {
+          // Wide-screen breakpoints: 3xl = full HD, 4xl = QHD / 29" ultrawide,
+          // 5xl = 34" ultrawide (3440px), 6xl = 49" super-ultrawide (5120px).
+          // Container widths per step live in the <style> block above.
+          screens: {
+            '3xl': '1920px',
+            '4xl': '2560px',
+            '5xl': '3200px',
+            '6xl': '3800px',
+          },
           colors: {
             brand: {
               orange: '#FF5722',
