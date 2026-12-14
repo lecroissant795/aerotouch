@@ -10,9 +10,10 @@ export interface PricingTier {
 }
 
 /**
- * Quantity is total units in cart (all lines). Percentages and thresholds must stay in sync
- * with Shopify Admin automatic discounts (this store: 10% @ 2+, 15% @ 3+, 20% @ 5+ items).
- * At a $30.00 unit price: 1 = $30.00, 2 = $54.00, 3 = $76.50, 5 = $120.00.
+ * Quantity is total units in cart (all lines). Keep in sync with Shopify Admin automatic
+ * discounts. This store currently has NO volume discounts: every pair is the same price
+ * (at $30.00: 1 = $30, 2 = $60, 3 = $90, 5 = $150). To bring tiers back, add entries here
+ * (e.g. { minQty: 2, discountPercent: 10, ... }) and the cart progress bar reappears.
  */
 export const PRICING_TIERS: PricingTier[] = [
   {
@@ -21,29 +22,11 @@ export const PRICING_TIERS: PricingTier[] = [
     label: 'Standard pricing',
     checkpointTitle: 'Standard pricing',
     checkpointSubtitle: '1+ items'
-  },
-  {
-    minQty: 2,
-    discountPercent: 10,
-    label: '10% OFF',
-    checkpointTitle: '10% OFF',
-    checkpointSubtitle: '2+ items'
-  },
-  {
-    minQty: 3,
-    discountPercent: 15,
-    label: '15% OFF',
-    checkpointTitle: '15% OFF',
-    checkpointSubtitle: '3+ items'
-  },
-  {
-    minQty: 5,
-    discountPercent: 20,
-    label: '20% OFF',
-    checkpointTitle: '20% OFF',
-    checkpointSubtitle: '5+ items'
   }
 ];
+
+/** True when any quantity tier gives a discount (drives the cart promo/progress bar). */
+export const HAS_VOLUME_DISCOUNTS = PRICING_TIERS.some((t) => t.discountPercent > 0);
 
 /** Progress bar marker horizontal positions (one per checkpoint, left → right). */
 export const PRICING_TIER_POSITIONS = [6, 34, 62, 94];

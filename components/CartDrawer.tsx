@@ -22,7 +22,8 @@ import {
   getNextPricingTier,
   getPricingProgress,
   PRICING_TIER_POSITIONS,
-  PRICING_TIERS
+  PRICING_TIERS,
+  HAS_VOLUME_DISCOUNTS
 } from '../utils/pricing';
 import { getCartLineDisplay, sumCartFinalSubtotals, sumCartLineSavings } from '../utils/cartLineDisplay';
 import { BUNDLE_KITS } from '../utils/bundleKits';
@@ -320,6 +321,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               ) : (
                 <>
+                  {HAS_VOLUME_DISCOUNTS && (
+                  <>
                   {/* Promotion bar — tags at tier milestones */}
                   <div className="mb-4">
                     <p className="mb-2 text-center text-xs font-bold text-brand-dark">
@@ -409,6 +412,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </div>
                     </div>
                   </div>
+                  </>
+                  )}
 
                   {/* Cart items */}
                   <ul className="space-y-3">

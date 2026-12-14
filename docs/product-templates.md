@@ -13,7 +13,7 @@ Used for core products like insoles and orthotics. Full-featured layout.
 
 - Size selector (M 5–15 / W 6–16)
 - Color selector (Signature Orange, Grey, Stealth Black)
-- Tiered quantity pricing (10% / 15% / 20% off for 2+ / 3+ / 5+ items)
+- Quantity selector (1/2/3/5); flat per-pair price, no volume discounts currently
 - Product video player
 - Tech specs component
 - "Built For" use-case carousel
