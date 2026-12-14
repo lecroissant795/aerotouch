@@ -810,11 +810,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     {formatMoney(displayTotal, cartCurrency as any)}
                   </span>
                 </div>
-                {checkoutSubtotalFromShopify != null && (
-                  <p className="mt-0.5 text-[9px] font-medium text-lime-700">
-                    Subtotal matches Shopify (automatic discounts included).
-                  </p>
-                )}
                 <p className="mt-1 text-[10px] text-slate-500">
                   Shipping & taxes at checkout
                 </p>
