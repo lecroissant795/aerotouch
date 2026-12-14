@@ -29,8 +29,8 @@ This document describes how the Product page works and how pricing is applied ac
 
 - User selects **1, 2, 3, or 5 pairs** via the “Select Quantity” UI (`bundle` state = 1 | 2 | 3 | 5).
 - **Tier rules** (from `utils/pricing.ts`):
-  - Currently **no volume discounts**: every pair is the same price.
-- At a $30.00 unit price: 1 = $30.00, 2 = $60.00, 3 = $90.00, 5 = $150.00 (savings shown vs. the $46 compare-at).
+  - The product page cards show **flat per-pair prices**: 1 = $30.00, 2 = $60.00, 3 = $90.00, 5 = $150.00 (savings shown vs. the $46 compare-at).
+  - The cart promo tiers (section 2) are applied on top in the cart / checkout.
 - The tier % comes off the **selling price** (same as Shopify's automatic discounts); compare-at is only shown as the strikethrough.
 
 Displayed price and savings are computed with:
@@ -75,9 +75,13 @@ Displayed price and savings are computed with:
 | Min quantity | Discount | Label   |
 |-------------|----------|--------|
 | 1           | 0%       | —      |
+| 2           | 10%      | 10% OFF |
+| 3           | 15%      | 15% OFF |
+| 5           | 20%      | 20% OFF |
 
-- No volume tiers are active; every quantity pays the 1-pair price per unit.
-- `HAS_VOLUME_DISCOUNTS` is false, so the cart hides its discount progress bar. Adding tiers back to `PRICING_TIERS` re-enables it.
+- Tiers are a **cart promotion**: shown in the cart's promo progress bar and applied at checkout by Shopify automatic discounts (must not combine with each other).
+- The product page does not apply them; it shows flat per-pair prices.
+- `HAS_VOLUME_DISCOUNTS` hides the cart progress bar if all tiers are removed.
 
 ### 2.2 Helper: `getLinePricing(compareAtUnitPrice, qty)`
 
@@ -165,7 +169,7 @@ These are **hardcoded** when adding the “Complete Recovery Kit” from the pro
 
 | What                    | Where defined / used                          |
 |-------------------------|-----------------------------------------------|
-| Tier rules (none active) | `utils/pricing.ts` → `PRICING_TIERS`         |
+| Cart promo tiers (10%, 15%, 20%) | `utils/pricing.ts` → `PRICING_TIERS`         |
 | Product page 1/2/3 pricing | `getLinePricing(product.price, bundle)`      |
 | Catalog product prices | `FEATURED_PRODUCTS` (LandingPage, ShopPage, etc.) or Shopify |
 | Recovery Socks / Gel    | Hardcoded in `ProductPage.tsx` ($15, $12.50)  |
@@ -179,6 +183,6 @@ These are **hardcoded** when adding the “Complete Recovery Kit” from the pro
 ## 7. Summary
 
 - **Product page:** Shows one product; can enrich from Shopify. User picks size, color, and quantity (1/2/3 pairs). Tiered pricing applies via `getLinePricing(product.price, bundle)`. Add to cart sends that product + options to App. “Add Bundle to Cart” adds insoles + Recovery Socks ($15) + Recovery Gel ($12.50); UI shows bundle at $39.98.
-- **Pricing:** All quantity-based discounts for single-SKU products go through `utils/pricing.ts` (currently no tiers).
+- **Pricing:** All quantity-based discounts for single-SKU products go through `utils/pricing.ts` (cart promo tiers: 2→10%, 3→15%, 5→20%; product page shows flat prices).
 - **Bundles:** Four named kits use fixed `price` / `originalPrice`; the in-page “Complete Recovery Kit” uses fixed $39.98 and fixed add-on prices for socks and gel.
 - **Cart:** Upsells and “Make it a kit” use the prices listed in CartDrawer; cart and checkout state and Shopify checkout live in App.
