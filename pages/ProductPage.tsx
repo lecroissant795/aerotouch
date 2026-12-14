@@ -422,7 +422,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
     compareAtEach != null && compareAtEach > 0
       ? Math.round((Math.max(0, savingsEach) / compareAtEach) * 100)
       : 0;
-  /** Per-unit price after the quantity tier (utils/pricing.ts), e.g. $30 → $28.50 for 2. */
+  /** Per-unit price after any quantity tier (utils/pricing.ts); no tiers today, so always the 1-pair price. */
   const bundleUnitPrice = (qty: number) => getVolumeAdjustedUnitPrice(unitPrice, qty);
   const bundleTotal = (qty: number) => Math.round(bundleUnitPrice(qty) * qty * 100) / 100;
   /** Strikethrough reference: compare-at if set, otherwise the 1-unit price × qty. */
