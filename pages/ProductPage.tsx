@@ -42,7 +42,6 @@ import {
   WIDTHS_BUILT_FOR_CARD,
   HIGH_FIDELITY
 } from '../utils/imageUrls';
-import { getVolumeAdjustedUnitPrice } from '../utils/pricing';
 
 interface ProductPageProps {
   product: Product;
@@ -422,9 +421,8 @@ export const ProductPage: React.FC<ProductPageProps> = ({
     compareAtEach != null && compareAtEach > 0
       ? Math.round((Math.max(0, savingsEach) / compareAtEach) * 100)
       : 0;
-  /** Per-unit price after any quantity tier (utils/pricing.ts); no tiers today, so always the 1-pair price. */
-  const bundleUnitPrice = (qty: number) => getVolumeAdjustedUnitPrice(unitPrice, qty);
-  const bundleTotal = (qty: number) => Math.round(bundleUnitPrice(qty) * qty * 100) / 100;
+  /** Flat per-pair price on the product page; cart promo tiers (utils/pricing.ts) apply in the cart only. */
+  const bundleTotal = (qty: number) => Math.round(unitPrice * qty * 100) / 100;
   /** Strikethrough reference: compare-at if set, otherwise the 1-unit price × qty. */
   const bundleReferenceTotal = (qty: number) => (compareAtEach ?? unitPrice) * qty;
   const savingsLabelForQty = (qty: number) => {

@@ -10,10 +10,11 @@ export interface PricingTier {
 }
 
 /**
- * Quantity is total units in cart (all lines). Keep in sync with Shopify Admin automatic
- * discounts. This store currently has NO volume discounts: every pair is the same price
- * (at $30.00: 1 = $30, 2 = $60, 3 = $90, 5 = $150). To bring tiers back, add entries here
- * (e.g. { minQty: 2, discountPercent: 10, ... }) and the cart progress bar reappears.
+ * CART promotion tiers. Quantity is total units in cart (all lines). Percentages and
+ * thresholds must stay in sync with Shopify Admin automatic discounts
+ * (this store: 10% @ 2+, 15% @ 3+, 20% @ 5+ items).
+ * These apply in the cart / checkout only; the product page quantity cards show flat
+ * per-pair prices (1 = $30, 2 = $60, 3 = $90, 5 = $150) and the tier is a cart bonus.
  */
 export const PRICING_TIERS: PricingTier[] = [
   {
@@ -22,6 +23,27 @@ export const PRICING_TIERS: PricingTier[] = [
     label: 'Standard pricing',
     checkpointTitle: 'Standard pricing',
     checkpointSubtitle: '1+ items'
+  },
+  {
+    minQty: 2,
+    discountPercent: 10,
+    label: '10% OFF',
+    checkpointTitle: '10% OFF',
+    checkpointSubtitle: '2+ items'
+  },
+  {
+    minQty: 3,
+    discountPercent: 15,
+    label: '15% OFF',
+    checkpointTitle: '15% OFF',
+    checkpointSubtitle: '3+ items'
+  },
+  {
+    minQty: 5,
+    discountPercent: 20,
+    label: '20% OFF',
+    checkpointTitle: '20% OFF',
+    checkpointSubtitle: '5+ items'
   }
 ];
 

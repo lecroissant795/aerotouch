@@ -45,7 +45,7 @@ The app uses a custom client-side router based on a `Page` enum (defined in `typ
 | `types.ts` | TypeScript interfaces (Product, CartItem, Page enum, etc.) |
 | `utils/shopify.ts` | Shopify Storefront API client |
 | `utils/analytics.ts` | Google Analytics 4 tracking |
-| `utils/pricing.ts` | Quantity tier pricing (currently no volume discounts — flat per-pair price) |
+| `utils/pricing.ts` | Cart promo tiers (10%/15%/20% off for 2+/3+/5+ items in cart) |
 | `utils/mapper.ts` | Converts Shopify API responses to app types |
 | `hooks/useSocialProof.ts` | Provides simulated viewer counts and review data |
 
@@ -69,7 +69,7 @@ The app uses a custom client-side router based on a `Page` enum (defined in `typ
 
 ### Pricing System
 
-Quantity discounts are defined in `utils/pricing.ts` (`PRICING_TIERS`). There are currently **no volume discounts**: every pair costs the same ($30 → 2 = $60, 3 = $90, 5 = $150), and the cart's discount progress bar is hidden (`HAS_VOLUME_DISCOUNTS`). Shopify Admin must have no quantity-based automatic discounts active to match.
+Cart promo tiers are defined in `utils/pricing.ts` (`PRICING_TIERS`): 10% off at 2+ items, 15% at 3+, 20% at 5+ (total units in cart), shown in the cart's promo progress bar and applied at checkout by matching Shopify Admin automatic discounts (which must NOT combine with each other). The product page quantity cards show flat per-pair prices ($30 → 2 = $60, 3 = $90, 5 = $150); the tier is a cart bonus.
 
 Bundle kits use fixed prices defined in `pages/BundleKitsPage.tsx`.
 
