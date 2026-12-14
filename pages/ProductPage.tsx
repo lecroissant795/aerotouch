@@ -5,6 +5,7 @@ import { Star, Check, Truck, RotateCcw, ChevronLeft, ChevronRight, ChevronDown, 
 import { ProductTechSpecs } from '../components/ProductTechSpecs';
 import { FAQSection } from '../components/FAQSection';
 import { useSocialProof } from '../hooks/useSocialProof';
+import { useHasOverflow } from '../hooks/useHasOverflow';
 import { fetchProductByHandle } from '../utils/productFetcher';
 import { mapShopifyProduct } from '../utils/mapper';
 import {
@@ -130,6 +131,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
   const [customerVideosPreload, setCustomerVideosPreload] = useState(false);
   const [builtForIndex, setBuiltForIndex] = useState(0);
   const builtForScrollRef = useRef<HTMLDivElement>(null);
+  const builtForHasOverflow = useHasOverflow(builtForScrollRef);
   const [shippingRegionOverride, setShippingRegionOverride] = useState<ShippingRegionId | null>(() =>
     typeof window !== 'undefined' ? readShippingRegionOverride() : null
   );
@@ -1542,7 +1544,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
         <div className="relative w-full">
           <div
             ref={builtForScrollRef}
-            className="flex gap-6 overflow-x-auto overflow-y-hidden scroll-smooth scrollbar-hide py-2 px-4 md:px-8"
+            className="carousel-center flex gap-6 overflow-x-auto overflow-y-hidden scroll-smooth scrollbar-hide py-2 px-4 md:px-8"
             style={{ scrollSnapType: 'x mandatory', scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {BUILT_FOR_PURPOSES.map((item) => (
@@ -1572,7 +1574,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
             type="button"
             aria-label="Previous"
             onClick={() => setBuiltForIndex((i) => Math.max(0, i - 1))}
-            className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white border-2 border-slate-200 shadow-lg flex items-center justify-center text-slate-600 hover:bg-slate-50 hover:border-slate-300"
+            className={`${builtForHasOverflow ? '' : 'hidden '}absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white border-2 border-slate-200 shadow-lg flex items-center justify-center text-slate-600 hover:bg-slate-50 hover:border-slate-300`}
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
@@ -1580,12 +1582,12 @@ export const ProductPage: React.FC<ProductPageProps> = ({
             type="button"
             aria-label="Next"
             onClick={() => setBuiltForIndex((i) => Math.min(BUILT_FOR_PURPOSES.length - 1, i + 1))}
-            className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white border-2 border-slate-200 shadow-lg flex items-center justify-center text-slate-600 hover:bg-slate-50 hover:border-slate-300"
+            className={`${builtForHasOverflow ? '' : 'hidden '}absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white border-2 border-slate-200 shadow-lg flex items-center justify-center text-slate-600 hover:bg-slate-50 hover:border-slate-300`}
           >
             <ChevronRight className="w-6 h-6" />
           </button>
         </div>
-        <div className="flex justify-center gap-2 mt-6">
+        <div className={`flex justify-center gap-2 mt-6 ${builtForHasOverflow ? '' : 'hidden'}`}>
           {BUILT_FOR_PURPOSES.map((_, i) => (
             <button
               key={i}

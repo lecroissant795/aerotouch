@@ -27,7 +27,7 @@ export const SeasonalBanner: React.FC<SeasonalBannerProps> = ({
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent max-lg:bg-brand-dark/30"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:px-12 lg:py-24 xl:px-20">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] 3xl:max-w-[1680px] 4xl:max-w-[1920px] 5xl:max-w-[2240px] 6xl:max-w-[2560px] flex-col items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:px-12 lg:py-24 xl:px-20">
         <div className="min-w-0 flex-1 text-center lg:text-left">
           <div className="mb-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/15 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.28em] text-sky-100 backdrop-blur-sm">

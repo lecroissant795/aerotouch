@@ -81,7 +81,7 @@ export const SearchResultsPage: React.FC<SearchResultsPageProps> = ({ searchQuer
             <p>Enter a search term in the navbar to find products.</p>
           </div>
         ) : loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6 6xl:grid-cols-7 gap-6">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="bg-slate-100 rounded-2xl h-[400px] animate-pulse" />
             ))}
@@ -94,7 +94,7 @@ export const SearchResultsPage: React.FC<SearchResultsPageProps> = ({ searchQuer
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 4xl:grid-cols-5 5xl:grid-cols-6 6xl:grid-cols-7 gap-6">
             {products.map((product) => (
               <ProductCard key={product.id} product={product} onClick={onProductSelect} onAddToCart={onQuickAddToCart} />
             ))}

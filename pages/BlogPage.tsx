@@ -222,7 +222,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onPostSelect }) => {
                Latest Stories
             </h3>
             
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 4xl:grid-cols-4 gap-x-8 gap-y-16">
                {filteredPosts.map((post) => (
                   <article
                     key={post.id}
