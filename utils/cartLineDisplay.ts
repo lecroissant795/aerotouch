@@ -37,8 +37,14 @@ export function getCartLineDisplay(item: CartItem, globalItemCount: number): Car
     Math.min(shopifyCatalogSubtotal, volumeTierSubtotal)
   );
 
+  // When Shopify reports discounts on this line, those discounts already include the volume
+  // tier (Shopify automatic discounts), so take them off the catalog price, not off our
+  // tier price, or the tier gets counted twice. Without Shopify discounts, show our tier.
   const promoOff = roundMoney(item.linePromoDiscountTotal ?? 0);
-  const finalLineSubtotal = Math.max(0, roundMoney(prePromoBestSubtotal - promoOff));
+  const finalLineSubtotal =
+    promoOff > 0
+      ? Math.max(0, roundMoney(shopifyCatalogSubtotal - promoOff))
+      : prePromoBestSubtotal;
 
   const msrpSubtotal =
     item.compareAtPrice != null && item.compareAtPrice > unitSale
