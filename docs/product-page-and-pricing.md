@@ -30,10 +30,10 @@ This document describes how the Product page works and how pricing is applied ac
 - User selects **1, 2, 3, or 5 pairs** via the “Select Quantity” UI (`bundle` state = 1 | 2 | 3 | 5).
 - **Tier rules** (from `utils/pricing.ts`):
   - **1 pair:** No tier discount (0%).
-  - **2+ items:** 5% off.
-  - **3+ items:** 10% off.
-  - **5+ items:** 15% off.
-- At a $30.00 unit price: 1 = $30.00, 2 = $57.00 ($28.50/pair), 3 = $81.00 ($27.00/pair), 5 = $127.50 ($25.50/pair).
+  - **2+ items:** 10% off.
+  - **3+ items:** 15% off.
+  - **5+ items:** 20% off.
+- At a $30.00 unit price: 1 = $30.00, 2 = $54.00 ($27.00/pair), 3 = $76.50 ($25.50/pair), 5 = $120.00 ($24.00/pair).
 - The tier % comes off the **selling price** (same as Shopify's automatic discounts); compare-at is only shown as the strikethrough.
 
 Displayed price and savings are computed with:
@@ -78,14 +78,14 @@ Displayed price and savings are computed with:
 | Min quantity | Discount | Label   |
 |-------------|----------|--------|
 | 1           | 0%       | —      |
-| 2           | 5%       | 5% OFF  |
-| 3           | 10%      | 10% OFF |
-| 5           | 15%      | 15% OFF |
+| 2           | 10%      | 10% OFF |
+| 3           | 15%      | 15% OFF |
+| 5           | 20%      | 20% OFF |
 
 - **1 pair:** Full compare-at price (no discount).
-- **2+ items:** 5% off per unit.
-- **3+ items:** 10% off per unit.
-- **5+ items:** 15% off per unit.
+- **2+ items:** 10% off per unit.
+- **3+ items:** 15% off per unit.
+- **5+ items:** 20% off per unit.
 
 ### 2.2 Helper: `getLinePricing(compareAtUnitPrice, qty)`
 
@@ -173,7 +173,7 @@ These are **hardcoded** when adding the “Complete Recovery Kit” from the pro
 
 | What                    | Where defined / used                          |
 |-------------------------|-----------------------------------------------|
-| Tier rules (5%, 10%, 15%) | `utils/pricing.ts` → `PRICING_TIERS`         |
+| Tier rules (10%, 15%, 20%) | `utils/pricing.ts` → `PRICING_TIERS`         |
 | Product page 1/2/3 pricing | `getLinePricing(product.price, bundle)`      |
 | Catalog product prices | `FEATURED_PRODUCTS` (LandingPage, ShopPage, etc.) or Shopify |
 | Recovery Socks / Gel    | Hardcoded in `ProductPage.tsx` ($15, $12.50)  |
@@ -187,6 +187,6 @@ These are **hardcoded** when adding the “Complete Recovery Kit” from the pro
 ## 7. Summary
 
 - **Product page:** Shows one product; can enrich from Shopify. User picks size, color, and quantity (1/2/3 pairs). Tiered pricing applies via `getLinePricing(product.price, bundle)`. Add to cart sends that product + options to App. “Add Bundle to Cart” adds insoles + Recovery Socks ($15) + Recovery Gel ($12.50); UI shows bundle at $39.98.
-- **Pricing:** All quantity-based discounts for single-SKU products go through `utils/pricing.ts` (tiers: 2→5%, 3→10%, 5→15%).
+- **Pricing:** All quantity-based discounts for single-SKU products go through `utils/pricing.ts` (tiers: 2→10%, 3→15%, 5→20%).
 - **Bundles:** Four named kits use fixed `price` / `originalPrice`; the in-page “Complete Recovery Kit” uses fixed $39.98 and fixed add-on prices for socks and gel.
 - **Cart:** Upsells and “Make it a kit” use the prices listed in CartDrawer; cart and checkout state and Shopify checkout live in App.

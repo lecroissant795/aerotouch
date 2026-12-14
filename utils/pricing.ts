@@ -11,8 +11,8 @@ export interface PricingTier {
 
 /**
  * Quantity is total units in cart (all lines). Percentages and thresholds must stay in sync
- * with Shopify Admin automatic discounts (this store: 5% @ 2+, 10% @ 3+, 15% @ 5+ items).
- * At a $30.00 unit price: 1 = $30.00, 2 = $57.00, 3 = $81.00, 5 = $127.50.
+ * with Shopify Admin automatic discounts (this store: 10% @ 2+, 15% @ 3+, 20% @ 5+ items).
+ * At a $30.00 unit price: 1 = $30.00, 2 = $54.00, 3 = $76.50, 5 = $120.00.
  */
 export const PRICING_TIERS: PricingTier[] = [
   {
@@ -24,23 +24,23 @@ export const PRICING_TIERS: PricingTier[] = [
   },
   {
     minQty: 2,
-    discountPercent: 5,
-    label: '5% OFF',
-    checkpointTitle: '5% OFF',
+    discountPercent: 10,
+    label: '10% OFF',
+    checkpointTitle: '10% OFF',
     checkpointSubtitle: '2+ items'
   },
   {
     minQty: 3,
-    discountPercent: 10,
-    label: '10% OFF',
-    checkpointTitle: '10% OFF',
+    discountPercent: 15,
+    label: '15% OFF',
+    checkpointTitle: '15% OFF',
     checkpointSubtitle: '3+ items'
   },
   {
     minQty: 5,
-    discountPercent: 15,
-    label: '15% OFF',
-    checkpointTitle: '15% OFF',
+    discountPercent: 20,
+    label: '20% OFF',
+    checkpointTitle: '20% OFF',
     checkpointSubtitle: '5+ items'
   }
 ];
