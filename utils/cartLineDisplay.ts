@@ -29,12 +29,9 @@ export function getCartLineDisplay(item: CartItem, globalItemCount: number): Car
   const unitSale = item.price;
   const shopifyCatalogSubtotal = roundMoney(unitSale * quantity);
 
-  const refUnit =
-    item.compareAtPrice != null && item.compareAtPrice > unitSale
-      ? item.compareAtPrice
-      : unitSale;
-
-  const tieredUnit = getVolumeAdjustedUnitPrice(refUnit, globalItemCount);
+  // Volume tier % comes off the selling price, same as Shopify's automatic discounts
+  // (compare-at is only shown as the strikethrough).
+  const tieredUnit = getVolumeAdjustedUnitPrice(unitSale, globalItemCount);
   const volumeTierSubtotal = roundMoney(tieredUnit * quantity);
   const prePromoBestSubtotal = roundMoney(
     Math.min(shopifyCatalogSubtotal, volumeTierSubtotal)

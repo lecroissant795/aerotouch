@@ -42,6 +42,7 @@ import {
   WIDTHS_BUILT_FOR_CARD,
   HIGH_FIDELITY
 } from '../utils/imageUrls';
+import { getVolumeAdjustedUnitPrice } from '../utils/pricing';
 
 interface ProductPageProps {
   product: Product;
@@ -421,9 +422,13 @@ export const ProductPage: React.FC<ProductPageProps> = ({
     compareAtEach != null && compareAtEach > 0
       ? Math.round((Math.max(0, savingsEach) / compareAtEach) * 100)
       : 0;
+  /** Per-unit price after the quantity tier (utils/pricing.ts), e.g. $30 → $28.50 for 2. */
+  const bundleUnitPrice = (qty: number) => getVolumeAdjustedUnitPrice(unitPrice, qty);
+  const bundleTotal = (qty: number) => Math.round(bundleUnitPrice(qty) * qty * 100) / 100;
+  /** Strikethrough reference: compare-at if set, otherwise the 1-unit price × qty. */
+  const bundleReferenceTotal = (qty: number) => (compareAtEach ?? unitPrice) * qty;
   const savingsLabelForQty = (qty: number) => {
-    const saved = Math.max(0, savingsEach) * qty;
-    if (saved <= 0) return `You save ${formatPrice(0, compareAtCurrency)}`;
+    const saved = Math.max(0, bundleReferenceTotal(qty) - bundleTotal(qty));
     return `You save ${formatPrice(saved, compareAtCurrency)}`;
   };
   const offerQuantityLabel = (qty: number) => {
@@ -431,7 +436,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
     return `${qty} ${unit}${qty === 1 ? '' : 's'} Option`;
   };
   const offerSavingsLabel = (qty: number, _defaultLabel: string) => {
-    const saved = Math.max(0, savingsEach) * qty;
+    const saved = Math.max(0, bundleReferenceTotal(qty) - bundleTotal(qty));
     return saved > 0 ? `Save ${formatPrice(saved, compareAtCurrency)}` : 'Limited offer';
   };
   const [isTestimonialHovered, setIsTestimonialHovered] = useState(false);
@@ -704,7 +709,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                   <p className="text-sm font-bold text-slate-700 mb-4 -mt-2">
                     {bundle} pairs —{' '}
                     <span className="text-slate-900">
-                      {formatPrice(unitPrice * bundle)} at checkout
+                      {formatPrice(bundleTotal(bundle))} at checkout
                     </span>
                   </p>
                 )}
@@ -798,8 +803,8 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="font-bold text-brand-orange block text-xl">{formatPrice(unitPrice * 1)}</span>
-                        {compareAtEach != null && compareAtEach > unitPrice && bundle === 1 && (
+                        <span className="font-bold text-brand-orange block text-xl">{formatPrice(bundleTotal(1))}</span>
+                        {compareAtEach != null && compareAtEach > unitPrice && (
                           <span className="text-xs text-slate-400 line-through font-bold block">
                             {formatPrice(compareAtEach, compareAtCurrency)}
                           </span>
@@ -834,16 +839,10 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="font-bold text-brand-orange block text-xl">{formatPrice(unitPrice * 2)}</span>
-                        {compareAtEach != null && compareAtEach > unitPrice ? (
-                          <span className="text-xs text-slate-400 line-through font-bold block">
-                            {formatPrice(compareAtEach * 2, compareAtCurrency)}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-slate-500 font-bold">
-                            {formatPrice(unitPrice)} {isBundleKitPdp ? '/kit' : '/pair'}
-                          </span>
-                        )}
+                        <span className="font-bold text-brand-orange block text-xl">{formatPrice(bundleTotal(2))}</span>
+                        <span className="text-xs text-slate-400 line-through font-bold block">
+                          {formatPrice(bundleReferenceTotal(2), compareAtCurrency)}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -876,16 +875,10 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="font-bold text-brand-orange block text-xl">{formatPrice(unitPrice * 3)}</span>
-                        {compareAtEach != null && compareAtEach > unitPrice ? (
-                          <span className="text-xs text-slate-400 line-through font-bold block">
-                            {formatPrice(compareAtEach * 3, compareAtCurrency)}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-slate-500 font-bold">
-                            {formatPrice(unitPrice)} {isBundleKitPdp ? '/kit' : '/pair'}
-                          </span>
-                        )}
+                        <span className="font-bold text-brand-orange block text-xl">{formatPrice(bundleTotal(3))}</span>
+                        <span className="text-xs text-slate-400 line-through font-bold block">
+                          {formatPrice(bundleReferenceTotal(3), compareAtCurrency)}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -916,16 +909,10 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="font-bold text-brand-orange block text-xl">{formatPrice(unitPrice * 5)}</span>
-                        {compareAtEach != null && compareAtEach > unitPrice ? (
-                          <span className="text-xs text-slate-400 line-through font-bold block">
-                            {formatPrice(compareAtEach * 5, compareAtCurrency)}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-slate-500 font-bold">
-                            {formatPrice(unitPrice)} {isBundleKitPdp ? '/kit' : '/pair'}
-                          </span>
-                        )}
+                        <span className="font-bold text-brand-orange block text-xl">{formatPrice(bundleTotal(5))}</span>
+                        <span className="text-xs text-slate-400 line-through font-bold block">
+                          {formatPrice(bundleReferenceTotal(5), compareAtCurrency)}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1648,10 +1635,10 @@ export const ProductPage: React.FC<ProductPageProps> = ({
         imageSrc={images[activeImgIndex] || images[0] || fallbackGalleryImage}
         imageAlt={productName || 'Product'}
         productName={productName || 'Product'}
-        lineTotal={unitPrice * bundle}
+        lineTotal={bundleTotal(bundle)}
         currencyCode={productCurrency}
         compareAtLineTotal={
-          compareAtEach != null && compareAtEach > unitPrice ? compareAtEach * bundle : null
+          bundleReferenceTotal(bundle) > bundleTotal(bundle) ? bundleReferenceTotal(bundle) : null
         }
         compareAtCurrencyCode={compareAtCurrency}
         variantSummary={

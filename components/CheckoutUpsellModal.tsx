@@ -52,8 +52,8 @@ export const CheckoutUpsellModal: React.FC<CheckoutUpsellModalProps> = ({
 
   const qtyAfterAdd = Math.max(0, cartTotalItemCount) + EXTRA_PAIRS;
   const tierPricing = useMemo(
-    () => getLinePricing(compareBase, qtyAfterAdd),
-    [compareBase, qtyAfterAdd]
+    () => getLinePricing(upsellProduct.price, qtyAfterAdd),
+    [upsellProduct.price, qtyAfterAdd]
   );
 
   const lineTotalExtra = EXTRA_PAIRS * tierPricing.unitPrice;

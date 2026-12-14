@@ -83,7 +83,8 @@ export const PRODUCT_DATA_MAP: Record<string, ShopifyProductInfo> = {
     product: {
       name: 'AeroTouch Massage Insoles',
       tagline: 'Therapeutic acupressure with every step',
-      price: 34.00,
+      price: 30.00,
+      compareAtPrice: 46.00,
       rating: 4.9,
       reviews: 1540,
       image: '',
