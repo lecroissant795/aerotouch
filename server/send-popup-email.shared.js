@@ -32,7 +32,7 @@ const SOCIAL_LINKS = {
   facebook: 'https://www.facebook.com/people/AeroTouch/61589776461874/',
 }
 
-const IMG_BASE = 'https://aerotuch.shop/email/welcome'
+export const IMG_BASE = 'https://aerotuch.shop/email/welcome'
 const SEAM_GRADIENT = 'linear-gradient(90deg,#e44202 0%,#d83108 100%)'
 
 function paymentPill(label, width) {
@@ -47,7 +47,7 @@ function linkedImage({ href, src, alt, width = 600, height }) {
  * Default (evergreen) welcome email: the designed 3-panel orange layout. The artwork is
  * image-based, so the personal code, CTA and footer are live HTML below/around the images.
  */
-function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl = 'https://aerotuch.shop' }) {
+export function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl = 'https://aerotuch.shop' }) {
   const base = siteBaseUrl.replace(/\/+$/, '')
   const safeName = escapeHtml(firstName)
   const claimUrl = `${base}/?discount=${encodeURIComponent(code)}&utm_source=email&utm_medium=welcome&utm_campaign=welcome_1`
