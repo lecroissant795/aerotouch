@@ -131,6 +131,8 @@ function mergeBundleKitProductData(product: Product): Product {
 // Import static data for blog posts and bundle kits
 import { BLOG_POSTS, GIVING_BACK_ARTICLE_SLUG } from './pages/BlogPage';
 
+const PENDING_DISCOUNT_KEY = 'aerotouch_pending_discount';
+
 function AppShell() {
   const { page, params, query, navigate } = useRouter();
   const { currency } = useCurrency();
@@ -672,6 +674,37 @@ function AppShell() {
     },
     [checkoutId, shopify, applyCartCheckout]
   );
+
+  // Email deep link: https://aerotuch.shop/?discount=WELCOME-XXXXXX. Remember the code
+  // (it survives the page loading before the checkout exists) and strip it from the URL.
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      const code = (url.searchParams.get('discount') || '').trim();
+      if (!code) return;
+      if (/^[A-Za-z0-9_-]{4,40}$/.test(code)) {
+        localStorage.setItem(PENDING_DISCOUNT_KEY, code);
+      }
+      url.searchParams.delete('discount');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    } catch {
+      // Storage or URL APIs unavailable: the customer can still type the code in the cart.
+    }
+  }, []);
+
+  // Apply the remembered code once the checkout exists. One attempt only; a rejected code
+  // (expired, already used) surfaces through the cart's normal promo error message.
+  useEffect(() => {
+    if (!checkoutId || !shopify) return;
+    let code: string | null = null;
+    try {
+      code = localStorage.getItem(PENDING_DISCOUNT_KEY);
+      if (code) localStorage.removeItem(PENDING_DISCOUNT_KEY);
+    } catch {
+      return;
+    }
+    if (code) void applyPromoCode(code);
+  }, [checkoutId, shopify, applyPromoCode]);
 
   const removePromoCodes = useCallback(async () => {
     if (!checkoutId || !shopify) return;
