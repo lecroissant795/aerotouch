@@ -17,10 +17,10 @@ export const SeasonalBanner: React.FC<SeasonalBannerProps> = ({
       aria-labelledby="seasonal-banner-heading"
     >
       <img
-        src="/images/black-friday-hero.webp"
+        src="/images/christmas-hero.webp"
         alt=""
         aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[60%_70%] max-lg:object-[45%_70%]"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_75%] max-lg:object-[18%_80%]"
       />
       <div
         aria-hidden
@@ -42,11 +42,11 @@ export const SeasonalBanner: React.FC<SeasonalBannerProps> = ({
 
           <h2
             id="seasonal-banner-heading"
-            className="mb-5 text-4xl font-black uppercase leading-[0.95] tracking-tighter text-white sm:text-5xl md:text-6xl lg:text-[5rem] xl:text-[5.5rem]"
+            className="mb-5 text-4xl font-black uppercase leading-[0.95] tracking-tighter text-sky-100 sm:text-5xl md:text-6xl lg:text-[5rem] xl:text-[5.5rem]"
           >
             Christmas
             <br className="hidden sm:block" />{' '}
-            <span className="bg-gradient-to-r from-red-400 via-brand-orange to-amber-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-sky-300 via-cyan-300 to-blue-400 bg-clip-text text-transparent">
               gifting.
             </span>
           </h2>
