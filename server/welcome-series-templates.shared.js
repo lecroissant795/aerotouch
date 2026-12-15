@@ -28,12 +28,14 @@ const SITE_BASE = 'https://aerotouch.com'
  */
 export function buildReminderEmail({ firstName, discountCode: code, unsubscribeUrl }) {
   const safeName = escapeHtml(firstName)
-  const subject = `${firstName}, your 20% off is still waiting`
+  const subject = firstName
+    ? `${firstName}, your 20% off is still waiting`
+    : 'Your 20% off is still waiting'
 
   const content =
     header() +
     heroSection({
-      title: `Still thinking it over, ${safeName}?`,
+      title: safeName ? `Still thinking it over, ${safeName}?` : 'Still thinking it over?',
       subtitle: 'Your welcome discount is ready whenever you are.',
       badge: '20% OFF',
     }) +
@@ -72,7 +74,9 @@ export function buildStoryEmail({ firstName, discountCode: code, unsubscribeUrl 
     header() +
     heroSection({
       title: 'Built for the Way You Actually Move',
-      subtitle: `${safeName}, here's the story behind the insoles people swear by.`,
+      subtitle: safeName
+        ? `${safeName}, here's the story behind the insoles people swear by.`
+        : "Here's the story behind the insoles people swear by.",
     }) +
     spacer(8) +
     bodyText(`
@@ -111,7 +115,7 @@ export function buildExpiryWarningEmail({ firstName, discountCode: code, unsubsc
   const content =
     header() +
     heroSection({
-      title: `${safeName}, Your Code Expires Soon`,
+      title: safeName ? `${safeName}, Your Code Expires Soon` : 'Your Code Expires Soon',
       subtitle: `You have ${days} ${dayWord} left to save 20% on your first order.`,
       badge: `${days} ${dayWord.toUpperCase()} LEFT`,
     }) +
