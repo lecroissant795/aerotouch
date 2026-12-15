@@ -45,7 +45,7 @@ export async function createWelcomeDiscount({ firstName, shopifyConfig }) {
 
   const variables = {
     basicCodeDiscount: {
-      title: `Welcome popup — ${firstName}`,
+      title: `Welcome popup — ${firstName || 'guest'}`,
       code,
       startsAt,
       endsAt,

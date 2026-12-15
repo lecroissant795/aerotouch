@@ -41,7 +41,7 @@ function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl 
   const content =
     header() +
     heroSection({
-      title: `Welcome to AeroTouch, ${safeName}!`,
+      title: safeName ? `Welcome to AeroTouch, ${safeName}!` : 'Welcome to AeroTouch!',
       subtitle: 'Your feet are about to feel a whole lot better.',
       badge: '20% OFF YOUR FIRST ORDER',
     }) +
@@ -76,8 +76,8 @@ export async function sendPopupEmail({ firstName, email, discountCode: code, res
     .trim()
     .slice(0, 32)
 
-  if (!safeFirstName || !safeEmail || !safeCode) {
-    return { ok: false, status: 400, error: 'firstName, email and discountCode are required.' }
+  if (!safeEmail || !safeCode) {
+    return { ok: false, status: 400, error: 'email and discountCode are required.' }
   }
   if (!isValidEmail(safeEmail)) {
     return { ok: false, status: 400, error: 'Invalid email address.' }
@@ -105,7 +105,9 @@ export async function sendPopupEmail({ firstName, email, discountCode: code, res
       body: JSON.stringify({
         from: fromEmail,
         to: [safeEmail],
-        subject: `${safeFirstName}, here's your 20% off welcome code`,
+        subject: safeFirstName
+          ? `${safeFirstName}, here's your 20% off welcome code`
+          : "Here's your 20% off welcome code",
         html: buildHtml({
           firstName: safeFirstName,
           discountCode: safeCode,

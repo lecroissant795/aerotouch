@@ -53,8 +53,9 @@ export async function handlePopupDiscountRequest(payload, getEnv, clientContext 
   const firstName = sanitizeFirstName(payload?.firstName)
   const emailNorm = normalizeEmail(payload?.email)
 
-  if (!firstName || !emailNorm) {
-    return { status: 400, body: { error: 'First name and email are required.' } }
+  // First name is optional (the Christmas banner only asks for email).
+  if (!emailNorm) {
+    return { status: 400, body: { error: 'Email is required.' } }
   }
   if (!isValidEmailFormat(emailNorm)) {
     return { status: 400, body: { error: 'Invalid email address.' } }
