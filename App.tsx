@@ -1118,7 +1118,7 @@ function AppShell() {
       <DiscountPopup />
       <ReferralPopup />
       <CartAbandonmentPopup cartItems={cartItems} checkoutUrl={checkoutUrl} />
-      <LivePurchaseNotification onCtaClick={() => {
+      <LivePurchaseNotification isCartOpen={isCartOpen} onCtaClick={() => {
         // Use the handle from mapping for SEO-friendly URL
         const handle = getShopifyHandle('massage-insoles');
         navigate(Page.PRODUCT, { handle });
