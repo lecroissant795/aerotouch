@@ -347,7 +347,7 @@ HERE'S HOW IT WORKS:
 It's that simple.
 
 Your unique referral link:
-[https://aerotouch.com/ref/FIRSTNAME123]
+[https://aerotuch.shop/ref/FIRSTNAME123]
 
 [Share on Facebook] [Share on Instagram] [Copy Link]
 

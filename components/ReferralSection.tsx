@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Users, Gift, Share2, Copy, Check } from 'lucide-react';
 
 const REFERRAL_CODE = 'FRIEND15';
-const SHARE_URL = 'https://aerotouch.com';
+const SHARE_URL = 'https://aerotuch.shop';
 const SHARE_TEXT = `Use my code ${REFERRAL_CODE} to get 15% off your first AeroTouch order! ${SHARE_URL}`;
 
 export const ReferralSection: React.FC = () => {

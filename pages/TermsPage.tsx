@@ -91,7 +91,7 @@ export const TermsPage: React.FC = () => {
                   If you have questions about these Terms &amp; Conditions, please contact us at{' '}
                   <a
                     className="text-brand-orange hover:text-orange-600 font-bold"
-                    href="mailto:support@aerotouch.com"
+                    href="mailto:support@aerotuch.shop"
                   >
                     team@aerotuch.shop
                   </a>

@@ -137,9 +137,9 @@ Add these to your Vercel project (and `.env` for local dev):
 | `SHOPIFY_STORE_DOMAIN` | e.g. `your-store.myshopify.com` |
 | `SHOPIFY_ADMIN_ACCESS_TOKEN` | Admin token with `read_orders`, `read_discounts`, `write_discounts` (or use `SHOPIFY_CLIENT_ID` + `SHOPIFY_CLIENT_SECRET`) |
 | `RESEND_API_KEY` | Resend API key |
-| `RESEND_FROM_EMAIL` | Verified sender, e.g. `AeroTouch <hello@aerotouch.com>`. Required for production deliverability — the default `onboarding@resend.dev` is fine for local testing but Resend will throttle real sends |
+| `RESEND_FROM_EMAIL` | Verified sender, e.g. `AeroTouch <hello@aerotuch.shop>`. Required for production deliverability — the default `onboarding@resend.dev` is fine for local testing but Resend will throttle real sends |
 | `CRON_SECRET` | Random string. Vercel passes it as `Authorization: Bearer …` on cron invocations |
-| `SITE_BASE_URL` | e.g. `https://aerotouch.com` — used to build absolute unsubscribe URLs in emails |
+| `SITE_BASE_URL` | e.g. `https://aerotuch.shop` — used to build absolute unsubscribe URLs in emails |
 
 ### Database migration
 

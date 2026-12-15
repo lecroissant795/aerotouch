@@ -194,7 +194,7 @@ function groupMatchesByCategory(matches: ScoredFaq[]): { category: string; items
   return order.map((category) => ({ category, items: map.get(category)! }));
 }
 
-const SUPPORT_EMAIL = 'support@aerotouch.com';
+const SUPPORT_EMAIL = 'support@aerotuch.shop';
 const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('AeroTouch support request')}`;
 
 /** Shopify Inbox / chat app URL. Set `VITE_SHOPIFY_CHAT_URL` in `.env` to override. */

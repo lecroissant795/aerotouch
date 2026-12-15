@@ -96,15 +96,15 @@ A daily Vercel Cron (`0 15 * * *` UTC = 8am Pacific, registered in `vercel.json`
 
 Required additional env vars:
 - **`CRON_SECRET`** — random secret. Vercel attaches `Authorization: Bearer ${CRON_SECRET}` to scheduled invocations; the endpoint returns 401 without it.
-- **`SITE_BASE_URL`** — e.g. `https://aerotouch.com`. Used to build absolute unsubscribe URLs in emails.
+- **`SITE_BASE_URL`** — e.g. `https://aerotuch.shop`. Used to build absolute unsubscribe URLs in emails.
 
 Compliance: every promotional email (Day 0 popup + the 3 drip steps) includes a footer unsubscribe link plus `List-Unsubscribe` / `List-Unsubscribe-Post: One-Click` headers. The unsubscribe endpoint is `GET/POST /api/unsubscribe?token=<token>` and flips `unsubscribed_at` on the row. Tokens are generated on signup and stored unique in `popup_discount_claims.unsubscribe_token` (see migration `utils/supabase/migrations/20260512_welcome_series.sql`).
 
-Production Resend tip: don't ship the welcome series with the default `onboarding@resend.dev` from-address — verify a domain (e.g. `hello@aerotouch.com`) in Resend and set `RESEND_FROM_EMAIL` before the first cron run, otherwise deliverability tanks after the first dozen sends.
+Production Resend tip: don't ship the welcome series with the default `onboarding@resend.dev` from-address — verify a domain (e.g. `hello@aerotuch.shop`) in Resend and set `RESEND_FROM_EMAIL` before the first cron run, otherwise deliverability tanks after the first dozen sends.
 
 ### Meta Conversions API (`server/meta-capi.shared.js`)
 
-Server-side Meta CAPI helper. Currently called from `send-popup-email.handler.shared.js` to fire a **Lead** event on first-time popup signups (skipped for duplicates). Storefront events (ViewContent / AddToCart / InitiateCheckout / Purchase) on `aerotouch.shop` are sent by Shopify's Meta sales channel app, not from this repo.
+Server-side Meta CAPI helper. Currently called from `send-popup-email.handler.shared.js` to fire a **Lead** event on first-time popup signups (skipped for duplicates). Storefront events (ViewContent / AddToCart / InitiateCheckout / Purchase) on `aerotuch.shop` are sent by Shopify's Meta sales channel app, not from this repo.
 
 Required env vars (server-only — do **not** prefix with `VITE_`):
 - **`META_PIXEL_ID`** — dataset ID from Events Manager (currently `1026449477008373`).

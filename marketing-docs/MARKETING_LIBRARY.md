@@ -173,7 +173,7 @@ Description 1: Clinically-proven relief from heel pain. Therapeutic acupressure 
 Description 2: Join 50,000+ people who've found relief. All-day comfort for work, running, or everyday wear. Shop now.
 
 Final URL: /category/plantar-fasciitis
-Display Path: aerotouch.com/Plantar-Fasciitis
+Display Path: aerotuch.shop/Plantar-Fasciitis
 ```
 
 **Campaign: Foot Pain Relief**
@@ -187,7 +187,7 @@ Description 1: Stop suffering. AeroTouch insoles use magnetic therapy and acupre
 Description 2: Perfect for standing all day, running, or chronic pain. Risk-free trial. Shop now and feel the difference.
 
 Final URL: /shop
-Display Path: aerotouch.com/Pain-Relief
+Display Path: aerotuch.shop/Pain-Relief
 ```
 
 **Campaign: Competitor Alternative**
@@ -201,7 +201,7 @@ Description 1: Upgrade to therapeutic relief. AeroTouch insoles offer more than 
 Description 2: All-day comfort for work, sports, or everyday wear. 60-day guarantee. Try risk-free today.
 
 Final URL: /shop
-Display Path: aerotouch.com/Better-Insoles
+Display Path: aerotuch.shop/Better-Insoles
 ```
 
 ### Shopping Ads
@@ -323,8 +323,8 @@ Still interested? Your cart is saved and ready:
 [CTA Button: Complete My Order]
 
 Need help deciding? Our team is here:
-- Live chat: aerotouch.com
-- Email: support@aerotouch.com
+- Live chat: aerotuch.shop
+- Email: support@aerotuch.shop
 - Phone: 1-800-XXX-XXXX
 
 Talk soon,
@@ -409,7 +409,7 @@ Download our Quick Start Guide to get the most from your insoles:
 [CTA Button: Download Guide]
 
 Questions? We're here to help:
-support@aerotouch.com | 1-800-XXX-XXXX
+support@aerotuch.shop | 1-800-XXX-XXXX
 
 To your comfort,
 The AeroTouch Team

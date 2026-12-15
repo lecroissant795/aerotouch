@@ -63,7 +63,7 @@ export function header() {
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
       <tr>
         <td style="padding:28px 32px 20px 32px;text-align:center;border-bottom:1px solid ${BRAND.border};">
-          <a href="https://aerotouch.com" style="text-decoration:none;">
+          <a href="https://aerotuch.shop" style="text-decoration:none;">
             <span style="font-size:22px;font-weight:800;letter-spacing:3px;color:${BRAND.dark};">AERO</span><span style="font-size:22px;font-weight:800;letter-spacing:3px;color:${BRAND.orange};">TOUCH</span>
           </a>
         </td>
@@ -344,7 +344,7 @@ export function trackingInfo({ carrier, trackingNumber, trackingUrl, estimatedDe
     </table>`
 }
 
-export function footer({ unsubscribeUrl, siteBaseUrl = 'https://aerotouch.com' } = {}) {
+export function footer({ unsubscribeUrl, siteBaseUrl = 'https://aerotuch.shop' } = {}) {
   const base = siteBaseUrl.replace(/\/+$/, '')
   const year = new Date().getFullYear()
   return `

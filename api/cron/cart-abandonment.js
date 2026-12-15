@@ -6,7 +6,7 @@
  * Auth: Vercel attaches `Authorization: Bearer ${CRON_SECRET}` automatically.
  *
  * Manual trigger:
- *   curl -H "Authorization: Bearer $CRON_SECRET" https://aerotouch.com/api/cron/cart-abandonment
+ *   curl -H "Authorization: Bearer $CRON_SECRET" https://aerotuch.shop/api/cron/cart-abandonment
  */
 
 import fs from 'fs'

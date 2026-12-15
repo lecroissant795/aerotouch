@@ -8,7 +8,7 @@
  * the endpoint can't be hit anonymously by anyone with the URL.
  *
  * Manual trigger (for testing):
- *   curl -H "Authorization: Bearer $CRON_SECRET" https://aerotouch.com/api/cron/welcome-series
+ *   curl -H "Authorization: Bearer $CRON_SECRET" https://aerotuch.shop/api/cron/welcome-series
  */
 
 import fs from 'fs'

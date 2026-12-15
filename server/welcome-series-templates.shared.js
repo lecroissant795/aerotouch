@@ -21,7 +21,7 @@ import {
   footer,
 } from './email-design-system.shared.js'
 
-const SITE_BASE = 'https://aerotouch.com'
+const SITE_BASE = 'https://aerotuch.shop'
 
 /**
  * Day 2: Discount reminder. Nudge anyone who saved the code but hasn't used it.

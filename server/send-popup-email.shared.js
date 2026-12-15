@@ -34,7 +34,7 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
-function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl = 'https://aerotouch.com', productImageUrl }) {
+function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl = 'https://aerotuch.shop', productImageUrl }) {
   const safeName = escapeHtml(firstName)
   const base = siteBaseUrl.replace(/\/+$/, '')
 

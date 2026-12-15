@@ -24,7 +24,7 @@ import {
  */
 function buildReminderHtml({ firstName, discountCode: code, cartSnapshot, unsubscribeUrl, siteBaseUrl }) {
   const safeName = escapeHtml(firstName)
-  const base = (siteBaseUrl || 'https://aerotouch.com').replace(/\/+$/, '')
+  const base = (siteBaseUrl || 'https://aerotuch.shop').replace(/\/+$/, '')
 
   const content =
     header() +
@@ -59,7 +59,7 @@ function buildReminderHtml({ firstName, discountCode: code, cartSnapshot, unsubs
  */
 function buildSocialProofHtml({ firstName, discountCode: code, cartSnapshot, unsubscribeUrl, siteBaseUrl }) {
   const safeName = escapeHtml(firstName)
-  const base = (siteBaseUrl || 'https://aerotouch.com').replace(/\/+$/, '')
+  const base = (siteBaseUrl || 'https://aerotuch.shop').replace(/\/+$/, '')
 
   const content =
     header() +
@@ -93,7 +93,7 @@ function buildSocialProofHtml({ firstName, discountCode: code, cartSnapshot, uns
  */
 function buildFinalNudgeHtml({ firstName, discountCode: code, cartSnapshot, unsubscribeUrl, siteBaseUrl }) {
   const safeName = escapeHtml(firstName)
-  const base = (siteBaseUrl || 'https://aerotouch.com').replace(/\/+$/, '')
+  const base = (siteBaseUrl || 'https://aerotuch.shop').replace(/\/+$/, '')
 
   const content =
     header() +

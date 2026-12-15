@@ -64,7 +64,7 @@ function renderHtml({ heading, body }) {
     <div class="card">
       <h1>${heading}</h1>
       ${body}
-      <p><a class="button" href="https://aerotouch.com/">Back to AeroTouch</a></p>
+      <p><a class="button" href="https://aerotuch.shop/">Back to AeroTouch</a></p>
     </div>
   </body>
 </html>`

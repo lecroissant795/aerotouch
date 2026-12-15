@@ -253,19 +253,19 @@ utm_term: [keyword] (for paid search only)
 ### Examples
 ```
 Facebook Ad Campaign:
-https://aerotouch.com?utm_source=facebook&utm_medium=cpc&utm_campaign=plantar-fasciitis&utm_content=video-testimonial
+https://aerotuch.shop?utm_source=facebook&utm_medium=cpc&utm_campaign=plantar-fasciitis&utm_content=video-testimonial
 
 Google Search Ad:
-https://aerotouch.com?utm_source=google&utm_medium=cpc&utm_campaign=foot-pain-relief&utm_term=best-insoles-plantar-fasciitis
+https://aerotuch.shop?utm_source=google&utm_medium=cpc&utm_campaign=foot-pain-relief&utm_term=best-insoles-plantar-fasciitis
 
 Email Newsletter:
-https://aerotouch.com?utm_source=email&utm_medium=newsletter&utm_campaign=weekly-digest&utm_content=hero-cta
+https://aerotuch.shop?utm_source=email&utm_medium=newsletter&utm_campaign=weekly-digest&utm_content=hero-cta
 
 Instagram Bio Link:
-https://aerotouch.com?utm_source=instagram&utm_medium=social&utm_campaign=bio-link
+https://aerotuch.shop?utm_source=instagram&utm_medium=social&utm_campaign=bio-link
 
 Influencer Partnership:
-https://aerotouch.com?utm_source=instagram&utm_medium=influencer&utm_campaign=fitness-mike&utm_content=story-swipeup
+https://aerotuch.shop?utm_source=instagram&utm_medium=influencer&utm_campaign=fitness-mike&utm_content=story-swipeup
 ```
 
 ---
