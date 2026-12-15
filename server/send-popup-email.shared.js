@@ -33,7 +33,7 @@ const SOCIAL_LINKS = {
 }
 
 export const IMG_BASE = 'https://aerotuch.shop/email/welcome'
-const SEAM_GRADIENT = 'linear-gradient(90deg,#e44202 0%,#d83108 100%)'
+const SEAM_GRADIENT = 'linear-gradient(90deg,#e44104 0%,#d93309 100%)'
 
 function paymentPill(label, width) {
   return `<td style="padding:0 4px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="${width}" align="center" style="width:${width}px;padding:5px 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;font-size:11px;font-weight:700;color:#334155;font-family:'Helvetica Neue',Arial,sans-serif;">${label}</td></tr></table></td>`
@@ -67,9 +67,9 @@ export function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteB
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;">
       ${linkedImage({ href: claimUrl, src: `${IMG_BASE}/1-welcome.jpg`, alt: 'Welcome to AeroTouch. New subscriber exclusive: 20% off your first pair of AeroTouch insoles. Claim your 20%.', height: 1109 })}
       ${linkedImage({ href: claimUrl, src: `${IMG_BASE}/2-benefits.jpg`, alt: 'What makes our insoles so desirable: shock cushioning, massage nodes, breathable airflow, arch support, fits any shoe. Claim your 20%.', height: 1130 })}
-      ${linkedImage({ href: claimUrl, src: `${IMG_BASE}/3-proof.jpg`, alt: 'Why your feet hurt after long days, and the difference you will feel. Join over 50,000 happy walkers.', height: 1562 })}
+      ${linkedImage({ href: claimUrl, src: `${IMG_BASE}/3-proof.jpg`, alt: 'Why your feet hurt after long days, and the difference you will feel. Join over 50,000 happy walkers.', height: 1763 })}
       <tr>
-        <td bgcolor="#dd3905" style="padding:0 88px 40px 88px;background-color:#dd3905;background:${SEAM_GRADIENT};">
+        <td bgcolor="#dd3b06" style="padding:0 60px 30px 60px;background-color:#dd3b06;background:${SEAM_GRADIENT};">
           <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
             <tr>
               <td align="center" style="padding:26px 22px;background:#fff1ea;border-radius:14px;${font}">
