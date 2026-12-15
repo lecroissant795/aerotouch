@@ -1,7 +1,7 @@
 /**
  * Welcome-series templates. The full 8-email flow:
  *
- *   1. Welcome + code   (Day 0, sent at signup; seasonal or default, see send-popup-email.shared.js)
+ *   1. Welcome + code   (Day 0, sent at signup; see send-popup-email.shared.js)
  *   2. Reminder         (Day 2)
  *   3. Testimonials     (Day 4)
  *   4. Educational      (Day 7)
