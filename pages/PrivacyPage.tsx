@@ -89,8 +89,8 @@ export const PrivacyPage: React.FC = () => {
                 <p className="text-slate-600">
                   Depending on where you live, you may have rights to access, correct, delete, or restrict processing of your personal
                   information. To request help with privacy inquiries, contact us at{' '}
-                  <a className="text-brand-orange hover:text-orange-600 font-bold" href="mailto:support@aerotouch.com">
-                    support@aerotouch.com
+                  <a className="text-brand-orange hover:text-orange-600 font-bold" href="mailto:support@aerotuch.shop">
+                    support@aerotuch.shop
                   </a>
                   .
                 </p>

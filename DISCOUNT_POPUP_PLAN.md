@@ -56,12 +56,12 @@ Transform the DiscountPopup from a lead-capture placeholder into a fully functio
 
 ### 1.2 Email Service (Resend)
 - [ ] Sign up at [resend.com](https://resend.com)
-- [ ] Verify domain (aerotouch.com) or use resend.dev domain
+- [ ] Verify domain (aerotuch.shop) or use resend.dev domain
 - [ ] Create API key
 - [ ] Add to `.env`:
   ```
   VITE_RESEND_API_KEY=re_xxxxxxxxxxxxx
-  VITE_RESEND_FROM_EMAIL=noreply@aerotouch.com
+  VITE_RESEND_FROM_EMAIL=noreply@aerotuch.shop
   VITE_RESEND_FROM_NAME=AeroTouch
   ```
 
@@ -115,7 +115,7 @@ alter table public.leads add column email_sent_at timestamp with time zone;
   SHOPIFY_ADMIN_DOMAIN=aerotuch.myshopify.com
   SHOPIFY_ADMIN_API_TOKEN=shpat_xxxxx
   RESEND_API_KEY=re_xxxxx
-  RESEND_FROM_EMAIL=noreply@aerotouch.com
+  RESEND_FROM_EMAIL=noreply@aerotuch.shop
   RESEND_FROM_NAME=AeroTouch
   ```
 - [ ] Test locally: `supabase functions serve generate-discount`
@@ -177,7 +177,7 @@ Design HTML email in Resend or within Edge Function:
 - Personalized greeting with first name
 - Show the discount code prominently
 - Explain it's 20% off all products
-- Include CTA button: "Shop Now" → `https://aerotouch.com`
+- Include CTA button: "Shop Now" → `https://aerotuch.shop`
 - Terms: single use, 30 days, excludes sale items
 - Unsubscribe link
 

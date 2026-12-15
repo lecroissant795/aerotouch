@@ -16,7 +16,7 @@ export const MASKED_DOMAINS: Record<string, MaskedDomainConfig> = {
     title: 'How to Make Your Foot Pain Go Away',
     description: 'Doctor-backed guide to ending plantar fasciitis and heel pain for good.',
     ctaText: 'Fix My Foot Pain',
-    ctaUrl: 'https://aerotouch.shop',
+    ctaUrl: 'https://aerotuch.shop',
   },
   // Local preview — visit http://localhost:5173 after adding to /etc/hosts, or use query param trick
   'masked.localhost': {
@@ -24,7 +24,7 @@ export const MASKED_DOMAINS: Record<string, MaskedDomainConfig> = {
     title: 'How to Make Your Foot Pain Go Away',
     description: 'Doctor-backed guide to ending plantar fasciitis and heel pain for good.',
     ctaText: 'Fix My Foot Pain — Shop AeroTouch',
-    ctaUrl: 'https://aerotouch.shop',
+    ctaUrl: 'https://aerotuch.shop',
   },
 };
 

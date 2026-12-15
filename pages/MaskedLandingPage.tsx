@@ -98,7 +98,7 @@ export const MaskedLandingPage: React.FC = () => {
         {/* Minimal footer */}
         <p className="mt-10 text-center text-xs text-gray-400">
           &copy; {new Date().getFullYear()} AeroTouch &middot;{' '}
-          <a href="https://aerotouch.shop/privacy" className="hover:underline">Privacy</a>
+          <a href="https://aerotuch.shop/privacy" className="hover:underline">Privacy</a>
         </p>
       </div>
     </div>

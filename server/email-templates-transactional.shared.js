@@ -37,7 +37,7 @@ export function buildOrderConfirmationEmail({
   discount,
   total,
   shippingAddress,
-  siteBaseUrl = 'https://aerotouch.com',
+  siteBaseUrl = 'https://aerotuch.shop',
   productImageUrl,
 }) {
   const safeName = escapeHtml(firstName)
@@ -121,7 +121,7 @@ export function buildShippingConfirmationEmail({
   trackingUrl,
   estimatedDelivery,
   items,
-  siteBaseUrl = 'https://aerotouch.com',
+  siteBaseUrl = 'https://aerotuch.shop',
   productImageUrl,
 }) {
   const safeName = escapeHtml(firstName)

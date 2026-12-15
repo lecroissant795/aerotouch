@@ -92,19 +92,32 @@ On popup submit, the server mints a real single-use 20%-off Shopify code (`WELCO
 
 ### Welcome-Series Drip (`api/cron/welcome-series.js`)
 
-A daily Vercel Cron (`0 15 * * *` UTC = 8am Pacific, registered in `vercel.json`) sends a 3-step drip on top of the popup signup: Day 2 reminder, Day 7 brand story, Day 25 expiry warning. The runner lives in `server/welcome-series.shared.js`; templates in `server/welcome-series-templates.shared.js`. For each candidate it queries Shopify Admin (`codeDiscountNodeByCode → asyncUsageCount`) and skips anyone who already redeemed, then sends via Resend and writes the per-step `*_sent_at` column on `popup_discount_claims` so a row never gets the same email twice (idempotent).
+An 8-email flow on top of the popup signup. Email 1 is sent at signup; Emails 2-8 are sent by a daily Vercel Cron (`0 15 * * *` UTC = 8am Pacific, registered in `vercel.json`):
+
+| # | Email | Day | Tracking column |
+|---|-------|-----|-----------------|
+| 1 | Welcome + code (one designed template, year-round) | 0 | sent at signup |
+| 2 | Reminder | 2 | `reminder_sent_at` |
+| 3 | Testimonials | 4 | `testimonials_sent_at` |
+| 4 | Educational | 7 | `educational_sent_at` |
+| 5 | The Mint Editorial | 10 | `mint_editorial_sent_at` |
+| 6 | Founder's Words | 14 | `story_sent_at` |
+| 7 | You Forgot Your Code | 21 | `forgot_code_sent_at` |
+| 8 | Last Chance | 28 | `expiry_warning_sent_at` |
+
+Email 1 is the designed orange 3-panel layout: its artwork lives in `public/email/welcome/` (served at `https://aerotuch.shop/email/welcome/...`, so it must be deployed before emails go out), with the personal code, CTA and footer as live HTML. The CTA links to `/?discount=<code>`; `App.tsx` stores that code and applies it to the Shopify checkout automatically. Email 2 (Reminder) uses the same approach with its artwork in `public/email/reminder/` (top image, a generated gradient strip behind the live code card, bottom image). Shared pieces (`linkedImage`, `codeCard`, `designedFooter`, `SOCIAL_LINKS`) live in `server/email-designed.shared.js`. Test any email in the series with `node scripts/send-test-welcome.mjs <you> [Name] --email=N`. The runner lives in `server/welcome-series.shared.js`; templates and the step table (`WELCOME_SERIES_STEPS`) in `server/welcome-series-templates.shared.js`. Set the real founder name in `FOUNDER_NAME` / `FOUNDER_TITLE` there. For each candidate the runner queries Shopify Admin (`codeDiscountNodeByCode → asyncUsageCount`) and skips anyone who already redeemed, then sends via Resend and writes the per-step `*_sent_at` column on `popup_discount_claims` so a row never gets the same email twice (idempotent). Steps flagged `skipIfExpired` (7, 8) are skipped once the code has expired. Run migration `20260516_welcome_series_v2.sql` before deploying.
 
 Required additional env vars:
 - **`CRON_SECRET`** — random secret. Vercel attaches `Authorization: Bearer ${CRON_SECRET}` to scheduled invocations; the endpoint returns 401 without it.
-- **`SITE_BASE_URL`** — e.g. `https://aerotouch.com`. Used to build absolute unsubscribe URLs in emails.
+- **`SITE_BASE_URL`** — e.g. `https://aerotuch.shop`. Used to build absolute unsubscribe URLs in emails.
 
 Compliance: every promotional email (Day 0 popup + the 3 drip steps) includes a footer unsubscribe link plus `List-Unsubscribe` / `List-Unsubscribe-Post: One-Click` headers. The unsubscribe endpoint is `GET/POST /api/unsubscribe?token=<token>` and flips `unsubscribed_at` on the row. Tokens are generated on signup and stored unique in `popup_discount_claims.unsubscribe_token` (see migration `utils/supabase/migrations/20260512_welcome_series.sql`).
 
-Production Resend tip: don't ship the welcome series with the default `onboarding@resend.dev` from-address — verify a domain (e.g. `hello@aerotouch.com`) in Resend and set `RESEND_FROM_EMAIL` before the first cron run, otherwise deliverability tanks after the first dozen sends.
+Production Resend tip: don't ship the welcome series with the default `onboarding@resend.dev` from-address — verify a domain (e.g. `hello@aerotuch.shop`) in Resend and set `RESEND_FROM_EMAIL` before the first cron run, otherwise deliverability tanks after the first dozen sends.
 
 ### Meta Conversions API (`server/meta-capi.shared.js`)
 
-Server-side Meta CAPI helper. Currently called from `send-popup-email.handler.shared.js` to fire a **Lead** event on first-time popup signups (skipped for duplicates). Storefront events (ViewContent / AddToCart / InitiateCheckout / Purchase) on `aerotouch.shop` are sent by Shopify's Meta sales channel app, not from this repo.
+Server-side Meta CAPI helper. Currently called from `send-popup-email.handler.shared.js` to fire a **Lead** event on first-time popup signups (skipped for duplicates). Storefront events (ViewContent / AddToCart / InitiateCheckout / Purchase) on `aerotuch.shop` are sent by Shopify's Meta sales channel app, not from this repo.
 
 Required env vars (server-only — do **not** prefix with `VITE_`):
 - **`META_PIXEL_ID`** — dataset ID from Events Manager (currently `1026449477008373`).

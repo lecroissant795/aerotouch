@@ -81,8 +81,8 @@ export const CookiesPage: React.FC = () => {
                 <h2 className="text-2xl md:text-3xl font-black text-brand-dark mb-3">Contact</h2>
                 <p className="text-slate-600">
                   If you have questions about this Cookie Policy, contact us at{' '}
-                  <a className="text-brand-orange hover:text-orange-600 font-bold" href="mailto:support@aerotouch.com">
-                    support@aerotouch.com
+                  <a className="text-brand-orange hover:text-orange-600 font-bold" href="mailto:support@aerotuch.shop">
+                    support@aerotuch.shop
                   </a>
                   .
                 </p>

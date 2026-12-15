@@ -96,7 +96,7 @@ export function buildSeasonalPromotionEmail({
   season = 'summer',
   expiryDate,
   unsubscribeUrl,
-  siteBaseUrl = 'https://aerotouch.com',
+  siteBaseUrl = 'https://aerotuch.shop',
   productImageUrl,
 }) {
   const safeName = escapeHtml(firstName)

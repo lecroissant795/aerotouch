@@ -1,23 +1,20 @@
 /**
- * Welcome email (Day 0) — sent immediately when a user submits the discount popup.
- * Template 1: Welcome Email + Discount Code
+ * Email 1 of the welcome flow (Day 0) — sent immediately when a user submits the
+ * discount popup. Welcome + discount code.
+ *
+ * One designed template is used year-round (no seasonal variants).
  */
 
+import { emailShell } from './email-design-system.shared.js'
 import {
-  escapeHtml,
-  emailShell,
-  header,
-  heroSection,
-  productShowcase,
-  discountCode,
-  ctaButton,
-  benefitsList,
-  trustSection,
-  guaranteeBanner,
-  spacer,
-  footer,
-  bodyText,
-} from './email-design-system.shared.js'
+  SITE,
+  IMG_ROOT,
+  claimUrl,
+  preheader,
+  linkedImage,
+  codeCard,
+  designedFooter,
+} from './email-designed.shared.js'
 
 function sanitizeName(name) {
   return String(name || '')
@@ -34,39 +31,36 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
-function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl = 'https://aerotouch.com', productImageUrl }) {
-  const safeName = escapeHtml(firstName)
-  const base = siteBaseUrl.replace(/\/+$/, '')
+export const IMG_BASE = `${IMG_ROOT}/welcome`
+const SEAM_GRADIENT = 'linear-gradient(90deg,#e44104 0%,#d93309 100%)'
 
-  const content =
-    header() +
-    heroSection({
-      title: safeName ? `Welcome to AeroTouch, ${safeName}!` : 'Welcome to AeroTouch!',
-      subtitle: 'Your feet are about to feel a whole lot better.',
-      badge: '20% OFF YOUR FIRST ORDER',
-    }) +
-    spacer(8) +
-    bodyText(`
-      <p style="margin:0 0 4px 0;">Thanks for joining us. We made you a personal discount code&mdash;use it any time in the next 30 days:</p>
-    `) +
-    discountCode(code, { label: 'Your welcome code', description: '20% off your entire order' }) +
-    spacer(4) +
-    ctaButton('Shop Now', base) +
-    productShowcase({ imageUrl: productImageUrl, altText: 'AeroTouch performance insoles', caption: 'Engineered for all-day comfort and pain relief' }) +
-    bodyText(`<p style="margin:0 0 8px 0;font-weight:700;color:#0f172a;">Why thousands choose AeroTouch:</p>`) +
-    benefitsList([
-      'Targeted arch support that adapts to your foot',
-      'Shock-absorbing cushioning for joints and lower back',
-      'Breathable, moisture-wicking design for all-day wear',
-      'Fits running shoes, work boots, and everyday sneakers',
-    ]) +
-    spacer(8) +
-    guaranteeBanner() +
-    spacer(8) +
-    trustSection() +
-    footer({ unsubscribeUrl, siteBaseUrl })
+/**
+ * Email 1 (welcome + code): the designed 3-panel orange layout. The artwork is
+ * image-based, so the personal code, CTA and footer are live HTML below the images.
+ */
+export function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl = SITE }) {
+  const base = siteBaseUrl.replace(/\/+$/, '')
+  const href = claimUrl(base, code, 'welcome_1')
+
+  const content = `
+    ${preheader('Your 20% off first-order code is inside. Tap to claim it.')}
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;">
+      ${linkedImage({ href, src: `${IMG_BASE}/1-welcome.jpg`, alt: 'Welcome to AeroTouch. New subscriber exclusive: 20% off your first pair of AeroTouch insoles. Claim your 20%.', height: 1109 })}
+      ${linkedImage({ href, src: `${IMG_BASE}/2-benefits.jpg`, alt: 'What makes our insoles so desirable: shock cushioning, massage nodes, breathable airflow, arch support, fits any shoe. Claim your 20%.', height: 1130 })}
+      ${linkedImage({ href, src: `${IMG_BASE}/3-proof.jpg`, alt: 'Why your feet hurt after long days, and the difference you will feel. Join over 50,000 happy walkers.', height: 1763 })}
+      <tr>
+        <td bgcolor="#dd3b06" style="padding:0 60px 30px 60px;background-color:#dd3b06;background:${SEAM_GRADIENT};">${codeCard({ firstName, code, href, heading: 'Claim your 20% welcome discount' })}
+        </td>
+      </tr>${designedFooter({ base, unsubscribeUrl })}
+    </table>`
 
   return emailShell(content)
+}
+
+function buildSubject(firstName) {
+  return firstName
+    ? `${firstName}, here's your 20% off welcome code`
+    : "Here's your 20% off welcome code"
 }
 
 export async function sendPopupEmail({ firstName, email, discountCode: code, resendApiKey, fromEmail, unsubscribeUrl, siteBaseUrl, productImageUrl }) {
@@ -105,9 +99,7 @@ export async function sendPopupEmail({ firstName, email, discountCode: code, res
       body: JSON.stringify({
         from: fromEmail,
         to: [safeEmail],
-        subject: safeFirstName
-          ? `${safeFirstName}, here's your 20% off welcome code`
-          : "Here's your 20% off welcome code",
+        subject: buildSubject(safeFirstName),
         html: buildHtml({
           firstName: safeFirstName,
           discountCode: safeCode,

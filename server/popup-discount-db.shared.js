@@ -2,11 +2,15 @@ import { createClient } from '@supabase/supabase-js'
 
 const CLAIM_FIELDS_BASE =
   'id, email_normalized, first_name, discount_code, status, created_at'
-const CLAIM_FIELDS_FULL = `${CLAIM_FIELDS_BASE}, reminder_sent_at, story_sent_at, expiry_warning_sent_at, redeemed_at, unsubscribed_at, unsubscribe_token`
+const CLAIM_FIELDS_FULL = `${CLAIM_FIELDS_BASE}, reminder_sent_at, testimonials_sent_at, educational_sent_at, mint_editorial_sent_at, story_sent_at, forgot_code_sent_at, expiry_warning_sent_at, redeemed_at, unsubscribed_at, unsubscribe_token`
 
 const VALID_STEP_COLUMNS = new Set([
   'reminder_sent_at',
+  'testimonials_sent_at',
+  'educational_sent_at',
+  'mint_editorial_sent_at',
   'story_sent_at',
+  'forgot_code_sent_at',
   'expiry_warning_sent_at',
 ])
 
