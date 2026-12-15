@@ -30,7 +30,7 @@ export const SeasonalBanner: React.FC<SeasonalBannerProps> = ({
       <div className="relative z-10 mx-auto flex w-full max-w-[1600px] 3xl:max-w-[1680px] 4xl:max-w-[1920px] 5xl:max-w-[2240px] 6xl:max-w-[2560px] flex-col items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:px-12 lg:py-24 xl:px-20">
         <div className="min-w-0 flex-1 text-center lg:text-left">
           <div className="mb-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-            <span className="inline-flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500/15 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.28em] text-red-100 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-sky-200/30 bg-gradient-to-r from-sky-300/20 via-cyan-400/15 to-blue-600/25 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.28em] text-sky-50 backdrop-blur-sm">
               <Snowflake className="h-3.5 w-3.5 text-sky-200" aria-hidden />
               Christmas Sale
             </span>
@@ -76,12 +76,12 @@ export const SeasonalBanner: React.FC<SeasonalBannerProps> = ({
           <div className="relative">
             <div
               aria-hidden
-              className="absolute -inset-1 rounded-3xl bg-gradient-to-br from-red-500/35 via-brand-orange/30 to-emerald-400/20 blur-md"
+              className="absolute -inset-1 rounded-3xl bg-gradient-to-br from-sky-300/45 via-cyan-400/30 to-blue-600/40 blur-md"
             />
-            <div className="relative rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-md sm:p-8">
+            <div className="relative rounded-3xl border border-sky-200/20 bg-gradient-to-br from-sky-300/[0.10] via-cyan-400/[0.05] to-blue-600/[0.12] p-6 backdrop-blur-md sm:p-8">
               <div className="mb-6 flex items-baseline justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.28em] text-red-300">Christmas savings</p>
+                  <p className="text-[10px] font-black uppercase tracking-[0.28em] text-sky-200">Christmas savings</p>
                   <p className="mt-2 text-4xl font-black leading-none tracking-tight text-white sm:text-5xl">
                     {discountLabel}
                   </p>
