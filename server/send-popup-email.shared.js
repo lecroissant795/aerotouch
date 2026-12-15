@@ -1,6 +1,9 @@
 /**
- * Welcome email (Day 0) — sent immediately when a user submits the discount popup.
- * Template 1: Welcome Email + Discount Code
+ * Email 1 of the welcome flow (Day 0) — sent immediately when a user submits the
+ * discount popup. Welcome + discount code.
+ *
+ * Seasonal: during an active season (see email-seasons.shared.js, currently
+ * Christmas) the seasonal variant is sent; otherwise the default template.
  */
 
 import {
@@ -18,6 +21,7 @@ import {
   footer,
   bodyText,
 } from './email-design-system.shared.js'
+import { getActiveSeason } from './email-seasons.shared.js'
 
 function sanitizeName(name) {
   return String(name || '')
@@ -34,7 +38,55 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
-function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl = 'https://aerotuch.shop', productImageUrl }) {
+const CHRISTMAS_HERO = {
+  bgStart: '#7f1d1d',
+  bgEnd: '#166534',
+  titleColor: '#ffffff',
+  textColor: '#fef2f2',
+  badgeBg: '#fde68a',
+  badgeColor: '#7f1d1d',
+}
+
+function buildChristmasHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl = 'https://aerotuch.shop', productImageUrl }) {
+  const safeName = escapeHtml(firstName)
+  const base = siteBaseUrl.replace(/\/+$/, '')
+
+  const content =
+    header() +
+    heroSection({
+      title: safeName ? `Merry Christmas, ${safeName}! &#127876;` : 'Merry Christmas! &#127876;',
+      subtitle: 'Welcome to AeroTouch &mdash; your holiday gift is inside.',
+      badge: 'Christmas Gift: 20% Off',
+      theme: CHRISTMAS_HERO,
+    }) +
+    spacer(8) +
+    bodyText(`
+      <p style="margin:0 0 4px 0;">Thanks for joining us this holiday season. Here is your personal Christmas discount&mdash;use it for yourself, or give someone you love the gift of comfortable feet. It is good for the next 30 days:</p>
+    `) +
+    discountCode(code, { label: 'Your Christmas code', description: '20% off your entire order' }) +
+    spacer(4) +
+    ctaButton('Shop Christmas Gifts', base) +
+    productShowcase({ imageUrl: productImageUrl, altText: 'AeroTouch performance insoles', caption: 'A gift that feels good every single step' }) +
+    bodyText(`<p style="margin:0 0 8px 0;font-weight:700;color:#0f172a;">Why AeroTouch makes a great gift:</p>`) +
+    benefitsList([
+      'Useful every day, for runners, nurses, teachers, and desk workers',
+      'Targeted arch support with shock-absorbing cushioning',
+      'Fits running shoes, work boots, and everyday sneakers',
+      'Easy returns: 60-day risk-free guarantee on every order',
+    ]) +
+    spacer(8) +
+    guaranteeBanner() +
+    spacer(8) +
+    trustSection() +
+    footer({ unsubscribeUrl, siteBaseUrl })
+
+  return emailShell(content)
+}
+
+function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl = 'https://aerotuch.shop', productImageUrl, season }) {
+  if (season === 'christmas') {
+    return buildChristmasHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl, productImageUrl })
+  }
   const safeName = escapeHtml(firstName)
   const base = siteBaseUrl.replace(/\/+$/, '')
 
@@ -69,6 +121,17 @@ function buildHtml({ firstName, discountCode: code, unsubscribeUrl, siteBaseUrl 
   return emailShell(content)
 }
 
+function buildSubject(firstName, season) {
+  if (season === 'christmas') {
+    return firstName
+      ? `Merry Christmas, ${firstName}! Here's your 20% off gift`
+      : "Merry Christmas! Here's your 20% off gift"
+  }
+  return firstName
+    ? `${firstName}, here's your 20% off welcome code`
+    : "Here's your 20% off welcome code"
+}
+
 export async function sendPopupEmail({ firstName, email, discountCode: code, resendApiKey, fromEmail, unsubscribeUrl, siteBaseUrl, productImageUrl }) {
   const safeFirstName = sanitizeName(firstName)
   const safeEmail = sanitizeEmail(email)
@@ -85,6 +148,8 @@ export async function sendPopupEmail({ firstName, email, discountCode: code, res
   if (!resendApiKey) {
     return { ok: false, status: 500, error: 'Email service is not configured yet.' }
   }
+
+  const season = getActiveSeason()
 
   try {
     const trimmedUnsubUrl =
@@ -105,15 +170,14 @@ export async function sendPopupEmail({ firstName, email, discountCode: code, res
       body: JSON.stringify({
         from: fromEmail,
         to: [safeEmail],
-        subject: safeFirstName
-          ? `${safeFirstName}, here's your 20% off welcome code`
-          : "Here's your 20% off welcome code",
+        subject: buildSubject(safeFirstName, season),
         html: buildHtml({
           firstName: safeFirstName,
           discountCode: safeCode,
           unsubscribeUrl: trimmedUnsubUrl,
           siteBaseUrl,
           productImageUrl,
+          season,
         }),
         ...(headers ? { headers } : {}),
       }),

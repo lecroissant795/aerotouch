@@ -71,14 +71,24 @@ export function header() {
     </table>`
 }
 
-export function heroSection({ title, subtitle, badge }) {
+export function heroSection({ title, subtitle, badge, theme }) {
+  // Optional theme lets seasonal emails recolor the hero without a new component.
+  const t = {
+    bgStart: BRAND.warmGradientStart,
+    bgEnd: BRAND.warmGradientEnd,
+    titleColor: BRAND.dark,
+    textColor: BRAND.text,
+    badgeBg: BRAND.orange,
+    badgeColor: BRAND.white,
+    ...(theme || {}),
+  }
   return `
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
       <tr>
-        <td style="padding:44px 32px;background-color:${BRAND.warmGradientStart};background:linear-gradient(135deg, ${BRAND.warmGradientStart} 0%, ${BRAND.warmGradientEnd} 100%);text-align:center;">
-          ${badge ? `<div style="display:inline-block;padding:6px 18px;background:${BRAND.orange};color:${BRAND.white};border-radius:20px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;">${escapeHtml(badge)}</div><br/>` : ''}
-          <h1 style="margin:0 0 10px 0;font-size:28px;font-weight:800;color:${BRAND.dark};line-height:1.25;">${title}</h1>
-          ${subtitle ? `<p style="margin:0;font-size:16px;color:${BRAND.text};line-height:1.5;">${subtitle}</p>` : ''}
+        <td style="padding:44px 32px;background-color:${t.bgStart};background:linear-gradient(135deg, ${t.bgStart} 0%, ${t.bgEnd} 100%);text-align:center;">
+          ${badge ? `<div style="display:inline-block;padding:6px 18px;background:${t.badgeBg};color:${t.badgeColor};border-radius:20px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;">${escapeHtml(badge)}</div><br/>` : ''}
+          <h1 style="margin:0 0 10px 0;font-size:28px;font-weight:800;color:${t.titleColor};line-height:1.25;">${title}</h1>
+          ${subtitle ? `<p style="margin:0;font-size:16px;color:${t.textColor};line-height:1.5;">${subtitle}</p>` : ''}
         </td>
       </tr>
     </table>`

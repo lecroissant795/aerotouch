@@ -92,7 +92,20 @@ On popup submit, the server mints a real single-use 20%-off Shopify code (`WELCO
 
 ### Welcome-Series Drip (`api/cron/welcome-series.js`)
 
-A daily Vercel Cron (`0 15 * * *` UTC = 8am Pacific, registered in `vercel.json`) sends a 3-step drip on top of the popup signup: Day 2 reminder, Day 7 brand story, Day 25 expiry warning. The runner lives in `server/welcome-series.shared.js`; templates in `server/welcome-series-templates.shared.js`. For each candidate it queries Shopify Admin (`codeDiscountNodeByCode → asyncUsageCount`) and skips anyone who already redeemed, then sends via Resend and writes the per-step `*_sent_at` column on `popup_discount_claims` so a row never gets the same email twice (idempotent).
+An 8-email flow on top of the popup signup. Email 1 is sent at signup; Emails 2-8 are sent by a daily Vercel Cron (`0 15 * * *` UTC = 8am Pacific, registered in `vercel.json`):
+
+| # | Email | Day | Tracking column |
+|---|-------|-----|-----------------|
+| 1 | Welcome + code (seasonal, else default) | 0 | sent at signup |
+| 2 | Reminder | 2 | `reminder_sent_at` |
+| 3 | Testimonials | 4 | `testimonials_sent_at` |
+| 4 | Educational | 7 | `educational_sent_at` |
+| 5 | The Mint Editorial | 10 | `mint_editorial_sent_at` |
+| 6 | Founder's Words | 14 | `story_sent_at` |
+| 7 | You Forgot Your Code | 21 | `forgot_code_sent_at` |
+| 8 | Last Chance | 28 | `expiry_warning_sent_at` |
+
+Email 1 picks its template from `server/email-seasons.shared.js` (`getActiveSeason`; Christmas is Nov 20 - Dec 26, otherwise the default evergreen welcome). Add new seasons there and a matching builder in `send-popup-email.shared.js`. The runner lives in `server/welcome-series.shared.js`; templates and the step table (`WELCOME_SERIES_STEPS`) in `server/welcome-series-templates.shared.js`. Set the real founder name in `FOUNDER_NAME` / `FOUNDER_TITLE` there. For each candidate the runner queries Shopify Admin (`codeDiscountNodeByCode → asyncUsageCount`) and skips anyone who already redeemed, then sends via Resend and writes the per-step `*_sent_at` column on `popup_discount_claims` so a row never gets the same email twice (idempotent). Steps flagged `skipIfExpired` (7, 8) are skipped once the code has expired. Run migration `20260516_welcome_series_v2.sql` before deploying.
 
 Required additional env vars:
 - **`CRON_SECRET`** — random secret. Vercel attaches `Authorization: Bearer ${CRON_SECRET}` to scheduled invocations; the endpoint returns 401 without it.

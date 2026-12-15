@@ -125,8 +125,8 @@ async function processStep({
       continue
     }
 
-    if (step.id === 'expiry_warning' && usage.expired) {
-      // Past expiry: warning is moot. Mark step done so we stop scanning this row.
+    if (step.skipIfExpired && usage.expired) {
+      // Past expiry: this nudge is moot. Mark step done so we stop scanning this row.
       await markStepSent(admin, claim.id, step.column)
       stats.expired_skipped += 1
       continue

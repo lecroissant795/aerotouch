@@ -58,6 +58,11 @@ create table public.popup_discount_claims (
   reminder_sent_at timestamptz,
   story_sent_at timestamptz,
   expiry_warning_sent_at timestamptz,
+  -- Welcome-series v2 (2026-05-16). See migrations/20260516_welcome_series_v2.sql.
+  testimonials_sent_at timestamptz,
+  educational_sent_at timestamptz,
+  mint_editorial_sent_at timestamptz,
+  forgot_code_sent_at timestamptz,
   redeemed_at timestamptz,
   unsubscribed_at timestamptz,
   unsubscribe_token text
