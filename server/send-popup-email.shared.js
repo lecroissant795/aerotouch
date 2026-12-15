@@ -27,9 +27,9 @@ function isValidEmail(email) {
 
 // Social profile URLs for the footer icons. An icon only renders when its URL is set.
 const SOCIAL_LINKS = {
-  instagram: '',
-  tiktok: '',
-  facebook: '',
+  instagram: 'https://www.instagram.com/aerotuch.shop/',
+  tiktok: 'https://www.tiktok.com/@aerotuch.shop',
+  facebook: 'https://www.facebook.com/people/AeroTouch/61589776461874/',
 }
 
 const IMG_BASE = 'https://aerotuch.shop/email/welcome'
