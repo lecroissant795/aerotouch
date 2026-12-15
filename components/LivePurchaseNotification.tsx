@@ -80,9 +80,11 @@ const createNotification = (): PurchaseNotification => ({
 
 type LivePurchaseNotificationProps = {
   onCtaClick?: () => void;
+  /** When the cart drawer is open, move the popup off the drawer so it never covers the checkout button. */
+  isCartOpen?: boolean;
 };
 
-export const LivePurchaseNotification: React.FC<LivePurchaseNotificationProps> = ({ onCtaClick }) => {
+export const LivePurchaseNotification: React.FC<LivePurchaseNotificationProps> = ({ onCtaClick, isCartOpen = false }) => {
   const [notification, setNotification] = useState<PurchaseNotification | null>(null);
   const [visible, setVisible] = useState(false);
   const hideTimerRef = useRef<number | null>(null);
@@ -123,9 +125,10 @@ export const LivePurchaseNotification: React.FC<LivePurchaseNotificationProps> =
 
   return (
     <div
-      className={`fixed bottom-4 right-4 z-[70] w-[calc(100vw-2rem)] max-w-[360px] md:bottom-6 md:right-6 transition-all duration-300 ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'
-      }`}
+      className={`fixed bottom-4 z-[70] w-[calc(100vw-2rem)] max-w-[360px] md:bottom-6 transition-all duration-300 ${
+        // Cart drawer slides in from the right: dock the popup bottom-left on desktop, hide on mobile (drawer is full width)
+        isCartOpen ? 'left-4 right-auto md:left-6 max-md:hidden' : 'right-4 md:right-6'
+      } ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
       aria-live="polite"
       aria-atomic="true"
     >
