@@ -31,45 +31,43 @@ import {
   divider,
   footer,
 } from './email-design-system.shared.js'
+import {
+  SITE,
+  IMG_ROOT,
+  claimUrl,
+  preheader,
+  linkedImage,
+  codeCard,
+  designedFooter,
+} from './email-designed.shared.js'
 
-const SITE_BASE = 'https://aerotuch.shop'
+const SITE_BASE = SITE
+
 
 /**
- * Email 2 (Day 2): Discount reminder. Nudge anyone who saved the code but hasn't used it.
+ * Email 2 (Day 2): Discount reminder, the designed orange layout. The artwork is split
+ * around the code card so the subscriber's own code can be shown live:
+ * [top image] + [live code card on a matching gradient strip] + [bottom image].
  */
-export function buildReminderEmail({ firstName, discountCode: code, unsubscribeUrl }) {
-  const safeName = escapeHtml(firstName)
+const REMINDER_IMG = `${IMG_ROOT}/reminder`
+
+export function buildReminderEmail({ firstName, discountCode: code, unsubscribeUrl, daysLeft }) {
   const subject = firstName
     ? `${firstName}, your 20% off is still waiting`
     : 'Your 20% off is still waiting'
+  const base = SITE_BASE
+  const href = claimUrl(base, code, 'welcome_2_reminder')
 
-  const content =
-    header() +
-    heroSection({
-      title: safeName ? `Still thinking it over, ${safeName}?` : 'Still thinking it over?',
-      subtitle: 'Your welcome discount is ready whenever you are.',
-      badge: '20% OFF',
-    }) +
-    spacer(8) +
-    bodyText(`
-      <p style="margin:0 0 12px 0;">Just a friendly reminder&mdash;your personal 20% off code is still active. No minimum purchase, no catch. Drop it in at checkout and you're done.</p>
-    `) +
-    discountCode(code, { label: 'Your code', description: '20% off your entire order' }) +
-    spacer(4) +
-    ctaButton('Shop Now', SITE_BASE) +
-    productShowcase({ altText: 'AeroTouch insoles' }) +
-    bodyText(`<p style="margin:0 0 8px 0;font-weight:700;color:#0f172a;">What makes AeroTouch different:</p>`) +
-    benefitsList([
-      'Clinically-inspired arch support for lasting comfort',
-      'Shock absorption that protects knees, hips, and back',
-      'Works in any shoe — sneakers, boots, dress shoes',
-      'Designed to last 6-12 months of daily wear',
-    ]) +
-    spacer(8) +
-    guaranteeBanner() +
-    spacer(8) +
-    trustSection() +
-    footer({ unsubscribeUrl, siteBaseUrl: SITE_BASE })
+  const content = `
+    ${preheader('You haven\'t claimed your welcome savings yet. Your code is still active.')}
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;">
+      ${linkedImage({ href, src: `${REMINDER_IMG}/1-top.jpg`, alt: "Don't miss out: your 20% off is still waiting. You haven't claimed your welcome savings yet. Upgrade your everyday comfort before your code expires.", height: 977 })}
+      <tr>
+        <td bgcolor="#e45d29" background="${REMINDER_IMG}/gap.jpg" style="padding:15px 68px 14px 68px;background-color:#e45d29;background-image:url('${REMINDER_IMG}/gap.jpg');background-size:100% 100%;background-repeat:no-repeat;">${codeCard({ firstName, code, href, heading: 'Use your exclusive welcome code', intro: 'Your 20% off is ready whenever you are.', note: 'Applies automatically when you tap the button, or enter the code at checkout.', daysLeft })}
+        </td>
+      </tr>
+      ${linkedImage({ href, src: `${REMINDER_IMG}/3-bottom.jpg`, alt: "Why you'll love AeroTouch: all-day shock cushioning, targeted massage nodes, fits work boots, sneakers and daily shoes.", height: 308 })}${designedFooter({ base, unsubscribeUrl })}
+    </table>`
 
   return { subject, html: emailShell(content) }
 }
