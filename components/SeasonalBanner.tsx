@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, ArrowRight, Truck, ShieldCheck, Percent } from 'lucide-react';
+import { Gift, Snowflake, ArrowRight, Truck, ShieldCheck, Percent } from 'lucide-react';
 
 interface SeasonalBannerProps {
   onShopSaleClick?: () => void;
@@ -30,13 +30,13 @@ export const SeasonalBanner: React.FC<SeasonalBannerProps> = ({
       <div className="relative z-10 mx-auto flex w-full max-w-[1600px] 3xl:max-w-[1680px] 4xl:max-w-[1920px] 5xl:max-w-[2240px] 6xl:max-w-[2560px] flex-col items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:px-12 lg:py-24 xl:px-20">
         <div className="min-w-0 flex-1 text-center lg:text-left">
           <div className="mb-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-            <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/15 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.28em] text-sky-100 backdrop-blur-sm">
-              <Zap className="h-3.5 w-3.5 text-amber-300" aria-hidden />
-              Black Friday Event
+            <span className="inline-flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500/15 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.28em] text-red-100 backdrop-blur-sm">
+              <Snowflake className="h-3.5 w-3.5 text-sky-200" aria-hidden />
+              Christmas Sale
             </span>
             <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.28em] text-brand-lime">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-lime" aria-hidden />
-              Live now · Limited time only
+              Live now · Ends Dec 27
             </span>
           </div>
 
@@ -44,17 +44,17 @@ export const SeasonalBanner: React.FC<SeasonalBannerProps> = ({
             id="seasonal-banner-heading"
             className="mb-5 text-4xl font-black uppercase leading-[0.95] tracking-tighter text-white sm:text-5xl md:text-6xl lg:text-[5rem] xl:text-[5.5rem]"
           >
-            Black Friday
+            Christmas
             <br className="hidden sm:block" />{' '}
-            <span className="bg-gradient-to-r from-sky-300 via-brand-orange to-amber-300 bg-clip-text text-transparent">
-              deals.
+            <span className="bg-gradient-to-r from-red-400 via-brand-orange to-amber-300 bg-clip-text text-transparent">
+              gifting.
             </span>
           </h2>
 
           <p className="mx-auto mb-8 max-w-xl text-base font-medium leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
-            Our biggest event of the year—save{' '}
+            Give the gift of comfort—save{' '}
             <span className="font-bold text-white">{discountLabel.toLowerCase()}</span> on performance insoles with
-            exclusive Black Friday bundle pricing on best sellers.
+            holiday bundle pricing on best sellers. Perfect for everyone on your list.
           </p>
 
           <div className="flex justify-center lg:justify-start">
@@ -63,7 +63,7 @@ export const SeasonalBanner: React.FC<SeasonalBannerProps> = ({
               onClick={() => onShopSaleClick?.()}
               className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-lime px-8 py-4 text-sm font-black uppercase tracking-widest text-brand-dark shadow-[0_0_30px_rgba(193,241,29,0.35)] transition-all duration-300 hover:scale-[1.03] hover:bg-white sm:w-auto sm:px-10"
             >
-              Shop the sale
+              Shop gifts
               <ArrowRight
                 className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
                 aria-hidden
@@ -76,17 +76,17 @@ export const SeasonalBanner: React.FC<SeasonalBannerProps> = ({
           <div className="relative">
             <div
               aria-hidden
-              className="absolute -inset-1 rounded-3xl bg-gradient-to-br from-sky-500/35 via-brand-orange/30 to-amber-400/20 blur-md"
+              className="absolute -inset-1 rounded-3xl bg-gradient-to-br from-red-500/35 via-brand-orange/30 to-emerald-400/20 blur-md"
             />
             <div className="relative rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-md sm:p-8">
               <div className="mb-6 flex items-baseline justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.28em] text-sky-300">Black Friday savings</p>
+                  <p className="text-[10px] font-black uppercase tracking-[0.28em] text-red-300">Christmas savings</p>
                   <p className="mt-2 text-4xl font-black leading-none tracking-tight text-white sm:text-5xl">
                     {discountLabel}
                   </p>
                 </div>
-                <Zap className="h-10 w-10 flex-shrink-0 text-brand-lime" strokeWidth={1.5} aria-hidden />
+                <Gift className="h-10 w-10 flex-shrink-0 text-brand-lime" strokeWidth={1.5} aria-hidden />
               </div>
 
               <ul className="space-y-3 border-t border-white/10 pt-5">

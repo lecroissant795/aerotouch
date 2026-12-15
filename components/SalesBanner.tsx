@@ -22,7 +22,7 @@ export const SalesBanner: React.FC = () => {
     <div className="flex items-center min-w-max">
       {[1, 2, 3, 4].map((item) => (
         <span key={`${suffix}-${item}`} className="flex items-center mx-8 font-bold uppercase tracking-widest text-xs md:text-sm">
-          Black Friday Sale ⚡
+          Christmas Sale 🎄
           <span className="mx-2">•</span>
           Up to 60% Off Across Best Sellers
         </span>
