@@ -150,8 +150,8 @@ function deriveEstimate(status, order) {
     .map((f) => f.estimatedDeliveryAt)
     .filter(Boolean)
     .sort()
-  if (estimates.length) return formatDate(estimates[estimates.length - 1]) || 'See carrier tracking'
-  return status === 'Processing' ? 'Provided once your order ships' : 'See carrier tracking'
+  if (estimates.length) return formatDate(estimates[estimates.length - 1]) || 'Updates coming soon'
+  return status === 'Processing' ? 'Provided once your order ships' : 'Updates coming soon'
 }
 
 /**

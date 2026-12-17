@@ -60,23 +60,6 @@ export const TrackOrderPage: React.FC = () => {
       const activeFulfillments = (order.fulfillments || []).filter(
         (f: any) => f.status !== 'CANCELLED' && f.displayStatus !== 'CANCELED'
       );
-      const parcels = activeFulfillments.map((f: any, i: number) => {
-        const info = f.trackingInfo?.[0];
-        const events = (f.events?.edges || [])
-          .map((e: any) => e.node)
-          .filter((n: any) => n?.happenedAt)
-          .sort((a: any, b: any) => b.happenedAt.localeCompare(a.happenedAt));
-        return {
-          label: activeFulfillments.length > 1 ? `Package ${i + 1} of ${activeFulfillments.length}` : 'Package',
-          status: String(f.displayStatus || f.status || '').replace(/_/g, ' ').toLowerCase(),
-          carrier: info?.company || 'Pending',
-          trackingNumber: info?.number || 'Pending',
-          trackingUrl: info?.url || null,
-          latestEvent: events[0]
-            ? { label: String(events[0].message || events[0].status || '').replace(/_/g, ' ').toLowerCase(), date: fmtDate(events[0].happenedAt) }
-            : null,
-        };
-      });
       const shippedDate = fmtDate(earliest(activeFulfillments.map((f: any) => f.inTransitAt || f.createdAt)));
       const deliveredDate = stage === 'delivered' ? fmtDate(latest(activeFulfillments.map((f: any) => f.deliveredAt))) : null;
       const unshipped = status === 'Partially Shipped';
@@ -108,8 +91,10 @@ export const TrackOrderPage: React.FC = () => {
         items,
         total: formatMoney(totalMoney),
         status,
-        estimatedDelivery: data.estimatedDelivery || 'See carrier tracking',
-        parcels,
+        estimatedDelivery: data.estimatedDelivery || 'Updates coming soon',
+        // Carrier / tracking details are intentionally not shown to customers for now.
+        customerName: addr?.name || null,
+        customerEmail: data.email || order.email || null,
         unshipped,
         destination: addr ? [addr.city, addr.province, addr.country].filter(Boolean).join(', ') : null,
         steps: [
@@ -316,35 +301,19 @@ export const TrackOrderPage: React.FC = () => {
               <div className="p-4 bg-slate-50 rounded-lg flex items-start gap-3 border border-slate-100">
                  <Package className="w-5 h-5 text-slate-400 mt-0.5" />
                  <div>
-                    <h4 className="font-bold text-brand-dark text-sm mb-3">Shipment Details</h4>
+                    <h4 className="font-bold text-brand-dark text-sm mb-3">Order Details</h4>
                     {trackingResult.unshipped && (
                       <p className="text-sm text-amber-700 bg-amber-50 border border-amber-100 rounded-md px-3 py-2 mb-3">
                         Part of your order has shipped. The remaining items are still being prepared.
                       </p>
                     )}
-                    {trackingResult.parcels.length === 0 && (
-                      <p className="text-sm text-slate-600 mb-2">Tracking details will appear here once your order ships.</p>
-                    )}
-                    <div className="space-y-4 mb-3">
-                      {trackingResult.parcels.map((p: any, i: number) => (
-                        <div key={i} className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
-                          {trackingResult.parcels.length > 1 && (
-                            <p className="text-sm font-bold text-brand-dark md:col-span-2">{p.label} <span className="font-normal text-slate-500 capitalize">· {p.status}</span></p>
-                          )}
-                          <p className="text-sm text-slate-600"><span className="font-medium text-slate-900">Carrier:</span> {p.carrier}</p>
-                          <p className="text-sm text-slate-600"><span className="font-medium text-slate-900">Tracking #:</span> <span className="font-mono text-brand-dark">{p.trackingNumber}</span></p>
-                          {p.latestEvent && (
-                            <p className="text-sm text-slate-600 md:col-span-2"><span className="font-medium text-slate-900">Latest update:</span> <span className="capitalize">{p.latestEvent.label}</span>{p.latestEvent.date ? ` (${p.latestEvent.date})` : ''}</p>
-                          )}
-                          {p.trackingUrl && (
-                            <p className="text-sm text-slate-600 md:col-span-2">
-                              <a href={p.trackingUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-orange hover:underline">Track with carrier →</a>
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
+                        {trackingResult.customerName && (
+                          <p className="text-sm text-slate-600"><span className="font-medium text-slate-900">Name:</span> {trackingResult.customerName}</p>
+                        )}
+                        {trackingResult.customerEmail && (
+                          <p className="text-sm text-slate-600"><span className="font-medium text-slate-900">Email:</span> {trackingResult.customerEmail}</p>
+                        )}
                         {trackingResult.destination && (
                           <p className="text-sm text-slate-600 md:col-span-2"><span className="font-medium text-slate-900">Destination:</span> {trackingResult.destination}</p>
                         )}
