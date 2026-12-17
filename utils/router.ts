@@ -26,7 +26,6 @@ const ROUTES = {
   KIT_PRODUCT: '/bundle/:kitId',
   ACCESSORIES: '/accessories',
   SEARCH: '/search',
-  ADMIN_ORDERS: '/admin/orders',
   NOT_FOUND: '*',
 };
 
