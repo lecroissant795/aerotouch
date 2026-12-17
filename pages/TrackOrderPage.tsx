@@ -40,11 +40,29 @@ export const TrackOrderPage: React.FC = () => {
       // Note: Some fields like dimensions/weight might need to be calculated or fetched from meta-fields if not in standard order data
       const order = data.rawData;
       const status: string = data.status || 'Processing';
-      const tracking = order.fulfillments?.[0]?.trackingInfo?.[0];
       const addr = order.shippingAddress;
-      const inactive = status === 'Cancelled' || status === 'Refunded';
-      const shippedOrBeyond = ['Shipped', 'Out for Delivery', 'Delivered'].includes(status);
-      const outOrDelivered = status === 'Out for Delivery' || status === 'Delivered';
+      const stage: string = data.stage || 'processing';
+      const inactive = stage === 'cancelled' || stage === 'refunded';
+      const shippedOrBeyond = ['shipped', 'out_for_delivery', 'delivered'].includes(stage);
+      const outOrDelivered = stage === 'out_for_delivery' || stage === 'delivered';
+
+      const fmtDate = (value?: string | null) => {
+        if (!value) return null;
+        const d = new Date(value);
+        return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      };
+      const earliest = (values: (string | null | undefined)[]) =>
+        values.filter(Boolean).sort()[0] || null;
+      const latest = (values: (string | null | undefined)[]) =>
+        values.filter(Boolean).sort().slice(-1)[0] || null;
+
+      // One entry per live parcel (cancelled fulfillments are ignored).
+      const activeFulfillments = (order.fulfillments || []).filter(
+        (f: any) => f.status !== 'CANCELLED' && f.displayStatus !== 'CANCELED'
+      );
+      const shippedDate = fmtDate(earliest(activeFulfillments.map((f: any) => f.inTransitAt || f.createdAt)));
+      const deliveredDate = stage === 'delivered' ? fmtDate(latest(activeFulfillments.map((f: any) => f.deliveredAt))) : null;
+      const unshipped = status === 'Partially Shipped';
 
       const formatMoney = (money?: { amount?: string; currencyCode?: string } | null) => {
         if (!money?.amount) return null;
@@ -72,18 +90,24 @@ export const TrackOrderPage: React.FC = () => {
       const mappedResult = {
         items,
         total: formatMoney(totalMoney),
-        status,
-        estimatedDelivery: data.estimatedDelivery || 'See carrier tracking',
-        carrier: tracking?.company || 'Pending',
-        trackingNumber: tracking?.number || 'Pending',
-        trackingUrl: tracking?.url || null,
+        // Keep the headline status consistent with the renamed timeline step.
+        status: status === 'Shipped'
+          ? 'Out for Delivery'
+          : status === 'Out for Delivery'
+            ? (addr?.country ? `Arrive to ${addr.country}` : 'Arrive to Your Country')
+            : status,
+        estimatedDelivery: data.estimatedDelivery || 'Updates coming soon',
+        // Carrier / tracking details are intentionally not shown to customers for now.
+        customerName: addr?.name || null,
+        customerEmail: data.email || order.email || null,
+        unshipped,
         destination: addr ? [addr.city, addr.province, addr.country].filter(Boolean).join(', ') : null,
         steps: [
-          { label: 'Order Placed', date: new Date(order.createdAt).toLocaleDateString(), completed: true, icon: CheckCircle },
+          { label: 'Order Placed', date: fmtDate(order.createdAt), completed: true, icon: CheckCircle },
           { label: 'Processing', date: null, completed: !inactive, icon: Package },
-          { label: 'Shipped', date: null, completed: shippedOrBeyond, icon: Truck },
-          { label: 'Out for Delivery', date: null, completed: outOrDelivered, icon: Truck },
-          { label: 'Delivered', date: null, completed: status === 'Delivered', icon: CheckCircle },
+          { label: 'Out for Delivery', date: shippedOrBeyond ? shippedDate : null, completed: shippedOrBeyond, icon: Truck },
+          { label: addr?.country ? `Arrive to ${addr.country}` : 'Arrive to Your Country', date: null, completed: outOrDelivered, icon: Truck },
+          { label: 'Delivered', date: deliveredDate, completed: stage === 'delivered', icon: CheckCircle },
         ],
       };
 
@@ -282,14 +306,18 @@ export const TrackOrderPage: React.FC = () => {
               <div className="p-4 bg-slate-50 rounded-lg flex items-start gap-3 border border-slate-100">
                  <Package className="w-5 h-5 text-slate-400 mt-0.5" />
                  <div>
-                    <h4 className="font-bold text-brand-dark text-sm mb-3">Shipment Details</h4>
+                    <h4 className="font-bold text-brand-dark text-sm mb-3">Order Details</h4>
+                    {trackingResult.unshipped && (
+                      <p className="text-sm text-amber-700 bg-amber-50 border border-amber-100 rounded-md px-3 py-2 mb-3">
+                        Part of your order has shipped. The remaining items are still being prepared.
+                      </p>
+                    )}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
-                        <p className="text-sm text-slate-600"><span className="font-medium text-slate-900">Carrier:</span> {trackingResult.carrier}</p>
-                        <p className="text-sm text-slate-600"><span className="font-medium text-slate-900">Tracking #:</span> <span className="font-mono text-brand-dark">{trackingResult.trackingNumber}</span></p>
-                        {trackingResult.trackingUrl && (
-                          <p className="text-sm text-slate-600 md:col-span-2">
-                            <a href={trackingResult.trackingUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-orange hover:underline">Track with carrier →</a>
-                          </p>
+                        {trackingResult.customerName && (
+                          <p className="text-sm text-slate-600"><span className="font-medium text-slate-900">Name:</span> {trackingResult.customerName}</p>
+                        )}
+                        {trackingResult.customerEmail && (
+                          <p className="text-sm text-slate-600"><span className="font-medium text-slate-900">Email:</span> {trackingResult.customerEmail}</p>
                         )}
                         {trackingResult.destination && (
                           <p className="text-sm text-slate-600 md:col-span-2"><span className="font-medium text-slate-900">Destination:</span> {trackingResult.destination}</p>

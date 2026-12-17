@@ -35,9 +35,8 @@ interface OrderDetails {
   orderNumber: string;
   status: string;
   estimatedDelivery: string;
-  carrier: string;
-  trackingNumber: string;
-  trackingUrl?: string;
+  customerName: string;
+  customerEmail: string;
   orderDate: string;
   items: Array<{
     name: string;
@@ -110,11 +109,15 @@ export const OrderStatusPage: React.FC = () => {
 
       const mappedResult: OrderDetails = {
         orderNumber: data.orderNumber || orderNumber,
-        status: data.status || 'Processing',
+        status: data.status === 'Shipped'
+          ? 'Out for Delivery'
+          : data.status === 'Out for Delivery'
+            ? (order.shippingAddress?.country ? `Arrive to ${order.shippingAddress.country}` : 'Arrive to Your Country')
+            : (data.status || 'Processing'),
         estimatedDelivery: data.estimatedDelivery || 'Calculating...',
-        carrier: order.fulfillments?.[0]?.trackingInfo?.[0]?.company || 'Pending',
-        trackingNumber: order.fulfillments?.[0]?.trackingInfo?.[0]?.number || 'N/A',
-        trackingUrl: order.fulfillments?.[0]?.trackingInfo?.[0]?.url,
+        // Carrier / tracking details are intentionally not shown to customers for now.
+        customerName: order.shippingAddress?.name || 'N/A',
+        customerEmail: data.email || order.email || 'N/A',
         orderDate: new Date(order.createdAt).toLocaleDateString('en-US', { 
           year: 'numeric', 
           month: 'long', 
@@ -143,21 +146,21 @@ export const OrderStatusPage: React.FC = () => {
             icon: Package 
           },
           { 
-            label: 'Shipped', 
-            date: data.status === 'Shipped' || data.status === 'Out for Delivery' || data.status === 'Delivered' ? 'Shipped' : null,
-            completed: data.status === 'Shipped' || data.status === 'Out for Delivery' || data.status === 'Delivered', 
+            label: 'Out for Delivery',
+            date: ['shipped', 'out_for_delivery', 'delivered'].includes(data.stage) ? 'In transit' : null,
+            completed: ['shipped', 'out_for_delivery', 'delivered'].includes(data.stage),
             icon: Truck 
           },
           { 
-            label: 'Out for Delivery', 
-            date: data.status === 'Out for Delivery' || data.status === 'Delivered' ? 'Out for delivery' : null,
-            completed: data.status === 'Out for Delivery' || data.status === 'Delivered', 
+            label: order.shippingAddress?.country ? `Arrive to ${order.shippingAddress.country}` : 'Arrive to Your Country',
+            date: null,
+            completed: data.stage === 'out_for_delivery' || data.stage === 'delivered',
             icon: Truck 
           },
           { 
             label: 'Delivered', 
-            date: data.status === 'Delivered' ? new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null,
-            completed: data.status === 'Delivered', 
+            date: data.stage === 'delivered' ? new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null,
+            completed: data.stage === 'delivered',
             icon: CheckCircle 
           },
         ]
@@ -362,24 +365,12 @@ export const OrderStatusPage: React.FC = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-4">
                       <div>
-                        <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Carrier</p>
-                        <p className="text-base font-bold text-brand-dark">{orderDetails.carrier}</p>
+                        <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Name</p>
+                        <p className="text-base font-bold text-brand-dark">{orderDetails.customerName}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Tracking Number</p>
-                        <div className="flex items-center gap-2">
-                          <p className="text-base font-mono font-bold text-brand-dark">{orderDetails.trackingNumber}</p>
-                          {orderDetails.trackingUrl && (
-                            <a 
-                              href={orderDetails.trackingUrl} 
-                              target="_blank" 
-                              rel="noopener noreferrer"
-                              className="text-brand-orange hover:text-orange-600 transition-colors"
-                            >
-                              <ExternalLink className="w-4 h-4" />
-                            </a>
-                          )}
-                        </div>
+                        <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Email</p>
+                        <p className="text-base font-bold text-brand-dark break-all">{orderDetails.customerEmail}</p>
                       </div>
                     </div>
                     <div className="space-y-4">

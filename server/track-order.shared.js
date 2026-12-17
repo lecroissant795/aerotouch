@@ -13,6 +13,7 @@ import {
   getShopifyAdminAccessToken,
   readShopifyConfig,
 } from './shopify-admin.shared.js'
+import { STAGE_STATUS, getProgress } from './order-progress.shared.js'
 
 const ORDER_NUMBER_RE = /^[A-Za-z0-9-]{1,24}$/
 const EMAIL_RE = /^[^\s"'\\:()<>,;]{1,64}@[^\s"'\\:()<>,;@]{1,255}$/
@@ -71,12 +72,17 @@ const ORDER_QUERY = `
             zip
             country
           }
-          fulfillments(first: 5) {
+          fulfillments(first: 10) {
             status
             displayStatus
+            createdAt
+            inTransitAt
             estimatedDeliveryAt
             deliveredAt
-            trackingInfo(first: 1) { number url company }
+            trackingInfo { number url company }
+            events(first: 20) {
+              edges { node { status happenedAt message } }
+            }
           }
         }
       }
@@ -90,37 +96,63 @@ function formatDate(value) {
   return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
 }
 
-/** Derive a customer-facing status from the order + its fulfillments. */
-export function deriveStatus(order) {
-  if (order.cancelledAt) return 'Cancelled'
-  if (order.displayFinancialStatus === 'REFUNDED') return 'Refunded'
+const DELIVERED_STATUSES = new Set(['DELIVERED', 'PICKED_UP'])
 
-  const fulfillments = Array.isArray(order.fulfillments) ? order.fulfillments : []
+/** Fulfillments that still count: cancelled ones (e.g. voided labels) must not drive status. */
+function activeFulfillments(order) {
+  const list = Array.isArray(order.fulfillments) ? order.fulfillments : []
+  return list.filter((f) => f.status !== 'CANCELLED' && f.displayStatus !== 'CANCELED')
+}
+
+/**
+ * Derive a customer-facing status from the order + its fulfillments.
+ * Returns the display label and a stable `stage` for clients to key off:
+ * processing | shipped | out_for_delivery | delivered | cancelled | refunded
+ */
+export function deriveStatusDetail(order) {
+  if (order.cancelledAt) return { status: 'Cancelled', stage: 'cancelled' }
+  if (order.displayFinancialStatus === 'REFUNDED') return { status: 'Refunded', stage: 'refunded' }
+
+  const fulfillments = activeFulfillments(order)
   const display = fulfillments.map((f) => f.displayStatus)
+  const partial = order.displayFulfillmentStatus === 'PARTIALLY_FULFILLED'
 
-  const allDelivered = fulfillments.length > 0 && display.every((s) => s === 'DELIVERED')
-  if (allDelivered) return 'Delivered'
-  if (display.includes('OUT_FOR_DELIVERY')) return 'Out for Delivery'
-  // FULFILLED / PARTIALLY_FULFILLED only means a label exists or goods left the warehouse.
-  if (
-    fulfillments.length > 0 ||
-    order.displayFulfillmentStatus === 'FULFILLED' ||
-    order.displayFulfillmentStatus === 'PARTIALLY_FULFILLED'
-  ) {
-    return 'Shipped'
+  // Exceptions first: the customer should know when something went wrong.
+  if (display.includes('ATTEMPTED_DELIVERY')) return { status: 'Delivery Attempted', stage: 'out_for_delivery' }
+  if (display.includes('FAILURE') || display.includes('NOT_DELIVERED')) {
+    return { status: 'Delivery Issue', stage: 'shipped' }
   }
-  return 'Processing'
+
+  const allDelivered = fulfillments.length > 0 && display.every((s) => DELIVERED_STATUSES.has(s))
+  if (allDelivered) {
+    // Some parcels arrived but part of the order has not shipped yet.
+    return partial ? { status: 'Partially Shipped', stage: 'shipped' } : { status: 'Delivered', stage: 'delivered' }
+  }
+  if (display.includes('OUT_FOR_DELIVERY')) return { status: 'Out for Delivery', stage: 'out_for_delivery' }
+  if (display.includes('READY_FOR_PICKUP')) return { status: 'Ready for Pickup', stage: 'out_for_delivery' }
+  if (display.includes('DELAYED')) return { status: 'Delayed', stage: 'shipped' }
+  if (partial) return { status: 'Partially Shipped', stage: 'shipped' }
+
+  // FULFILLED only means a label exists or goods left the warehouse.
+  if (fulfillments.length > 0 || order.displayFulfillmentStatus === 'FULFILLED') {
+    return { status: 'Shipped', stage: 'shipped' }
+  }
+  return { status: 'Processing', stage: 'processing' }
+}
+
+export function deriveStatus(order) {
+  return deriveStatusDetail(order).status
 }
 
 function deriveEstimate(status, order) {
   if (status === 'Delivered') return 'Delivered'
   if (status === 'Cancelled' || status === 'Refunded') return status
-  const estimates = (order.fulfillments || [])
+  const estimates = activeFulfillments(order)
     .map((f) => f.estimatedDeliveryAt)
     .filter(Boolean)
     .sort()
-  if (estimates.length) return formatDate(estimates[estimates.length - 1]) || 'See carrier tracking'
-  return status === 'Processing' ? 'Provided once your order ships' : 'See carrier tracking'
+  if (estimates.length) return formatDate(estimates[estimates.length - 1]) || 'Updates coming soon'
+  return status === 'Processing' ? 'Provided once your order ships' : 'Updates coming soon'
 }
 
 /**
@@ -183,15 +215,34 @@ export async function handleTrackOrderRequest(body, getEnv) {
       return { status: 404, body: { error: 'Order not found. Please check your details.' } }
     }
 
-    const status = deriveStatus(order)
+    let { status, stage } = deriveStatusDetail(order)
+
+    // Manual progress set from the admin app wins over Shopify's fulfillment data,
+    // except for cancelled/refunded orders. Fails soft: no override if Supabase is unavailable.
+    let manualEstimate = null
+    if (stage !== 'cancelled' && stage !== 'refunded') {
+      const manual = await getProgress(getEnv, order.name)
+      if (manual && STAGE_STATUS[manual.stage]) {
+        stage = manual.stage
+        status = STAGE_STATUS[manual.stage]
+        manualEstimate = manual.estimated_delivery || null
+      }
+    }
+    // Status is derived above from the full data; strip carrier/tracking before it leaves the server
+    // so it can't be read from the network tab. Remove this to expose tracking again.
+    const publicOrder = {
+      ...order,
+      fulfillments: (order.fulfillments || []).map(({ trackingInfo, events, ...rest }) => rest),
+    }
     return {
       status: 200,
       body: {
         orderNumber: order.name,
         email: order.email,
         status,
-        estimatedDelivery: deriveEstimate(status, order),
-        rawData: order,
+        stage,
+        estimatedDelivery: stage === 'delivered' ? 'Delivered' : manualEstimate || deriveEstimate(status, order),
+        rawData: publicOrder,
       },
     }
   } catch (error) {

@@ -7,6 +7,7 @@ import { handleCartAbandonmentRequest } from './server/cart-abandonment.handler.
 import { extractClientContext } from './server/meta-capi.shared.js';
 import { handleReturnRequest } from './server/return-request.shared.js';
 import { handleTrackOrderRequest } from './server/track-order.shared.js';
+import { handleAdminOrdersRequest } from './server/admin-orders.shared.js';
 import { handleMetaEventRequest } from './server/meta-event.handler.shared.js';
 
 export default defineConfig(({ mode }) => {
@@ -177,6 +178,43 @@ export default defineConfig(({ mode }) => {
               res.statusCode = 500;
               res.setHeader('Content-Type', 'application/json');
               res.end(JSON.stringify({ error: 'Could not process meta event.' }));
+            }
+          });
+          server.middlewares.use('/api/admin-orders', async (req, res) => {
+            const sendJson = (status: number, payload: unknown) => {
+              res.statusCode = status;
+              res.setHeader('Content-Type', 'application/json');
+              res.setHeader('Cache-Control', 'no-store');
+              res.end(JSON.stringify(payload));
+            };
+            try {
+              let parsed: unknown = {};
+              if (req.method === 'POST') {
+                const raw = await new Promise<string>((resolve, reject) => {
+                  let data = '';
+                  req.on('data', (chunk) => {
+                    data += chunk;
+                  });
+                  req.on('end', () => resolve(data));
+                  req.on('error', reject);
+                });
+                try {
+                  parsed = raw.trim() ? JSON.parse(raw) : {};
+                } catch {
+                  sendJson(400, { error: 'Invalid JSON body.' });
+                  return;
+                }
+              }
+              const url = new URL(req.url || '', 'http://localhost');
+              const query = Object.fromEntries(url.searchParams.entries());
+              const result = await handleAdminOrdersRequest(
+                { method: req.method || 'GET', headers: req.headers as Record<string, string | undefined>, query, body: parsed },
+                getConfigEnv
+              );
+              sendJson(result.status, result.body);
+            } catch (error) {
+              console.error('dev-admin-orders-api error:', error);
+              sendJson(500, { error: 'Internal server error.' });
             }
           });
           server.middlewares.use('/api/track-order', async (req, res) => {
