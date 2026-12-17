@@ -90,7 +90,8 @@ export const TrackOrderPage: React.FC = () => {
       const mappedResult = {
         items,
         total: formatMoney(totalMoney),
-        status,
+        // Keep the headline status consistent with the renamed timeline step.
+        status: status === 'Shipped' ? 'Out for Delivery' : status,
         estimatedDelivery: data.estimatedDelivery || 'Updates coming soon',
         // Carrier / tracking details are intentionally not shown to customers for now.
         customerName: addr?.name || null,
@@ -100,8 +101,8 @@ export const TrackOrderPage: React.FC = () => {
         steps: [
           { label: 'Order Placed', date: fmtDate(order.createdAt), completed: true, icon: CheckCircle },
           { label: 'Processing', date: null, completed: !inactive, icon: Package },
-          { label: 'Shipped', date: shippedOrBeyond ? shippedDate : null, completed: shippedOrBeyond, icon: Truck },
-          { label: 'Out for Delivery', date: null, completed: outOrDelivered, icon: Truck },
+          { label: 'Out for Delivery', date: shippedOrBeyond ? shippedDate : null, completed: shippedOrBeyond, icon: Truck },
+          { label: addr?.country ? `Arrive to ${addr.country}` : 'Arrive to Your Country', date: null, completed: outOrDelivered, icon: Truck },
           { label: 'Delivered', date: deliveredDate, completed: stage === 'delivered', icon: CheckCircle },
         ],
       };
