@@ -35,9 +35,8 @@ interface OrderDetails {
   orderNumber: string;
   status: string;
   estimatedDelivery: string;
-  carrier: string;
-  trackingNumber: string;
-  trackingUrl?: string;
+  customerName: string;
+  customerEmail: string;
   orderDate: string;
   items: Array<{
     name: string;
@@ -112,9 +111,9 @@ export const OrderStatusPage: React.FC = () => {
         orderNumber: data.orderNumber || orderNumber,
         status: data.status || 'Processing',
         estimatedDelivery: data.estimatedDelivery || 'Calculating...',
-        carrier: order.fulfillments?.[0]?.trackingInfo?.[0]?.company || 'Pending',
-        trackingNumber: order.fulfillments?.[0]?.trackingInfo?.[0]?.number || 'N/A',
-        trackingUrl: order.fulfillments?.[0]?.trackingInfo?.[0]?.url,
+        // Carrier / tracking details are intentionally not shown to customers for now.
+        customerName: order.shippingAddress?.name || 'N/A',
+        customerEmail: data.email || order.email || 'N/A',
         orderDate: new Date(order.createdAt).toLocaleDateString('en-US', { 
           year: 'numeric', 
           month: 'long', 
@@ -362,24 +361,12 @@ export const OrderStatusPage: React.FC = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-4">
                       <div>
-                        <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Carrier</p>
-                        <p className="text-base font-bold text-brand-dark">{orderDetails.carrier}</p>
+                        <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Name</p>
+                        <p className="text-base font-bold text-brand-dark">{orderDetails.customerName}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Tracking Number</p>
-                        <div className="flex items-center gap-2">
-                          <p className="text-base font-mono font-bold text-brand-dark">{orderDetails.trackingNumber}</p>
-                          {orderDetails.trackingUrl && (
-                            <a 
-                              href={orderDetails.trackingUrl} 
-                              target="_blank" 
-                              rel="noopener noreferrer"
-                              className="text-brand-orange hover:text-orange-600 transition-colors"
-                            >
-                              <ExternalLink className="w-4 h-4" />
-                            </a>
-                          )}
-                        </div>
+                        <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Email</p>
+                        <p className="text-base font-bold text-brand-dark break-all">{orderDetails.customerEmail}</p>
                       </div>
                     </div>
                     <div className="space-y-4">

@@ -215,6 +215,12 @@ export async function handleTrackOrderRequest(body, getEnv) {
     }
 
     const { status, stage } = deriveStatusDetail(order)
+    // Status is derived above from the full data; strip carrier/tracking before it leaves the server
+    // so it can't be read from the network tab. Remove this to expose tracking again.
+    const publicOrder = {
+      ...order,
+      fulfillments: (order.fulfillments || []).map(({ trackingInfo, events, ...rest }) => rest),
+    }
     return {
       status: 200,
       body: {
@@ -223,7 +229,7 @@ export async function handleTrackOrderRequest(body, getEnv) {
         status,
         stage,
         estimatedDelivery: deriveEstimate(status, order),
-        rawData: order,
+        rawData: publicOrder,
       },
     }
   } catch (error) {
