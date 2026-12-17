@@ -134,7 +134,7 @@ export function buildShippingConfirmationEmail({
     header() +
     heroSection({
       title: `${safeName}, Your Order Is on Its Way!`,
-      subtitle: "Your AeroTouch insoles have shipped. Here's everything you need to track your package.",
+      subtitle: "Your AeroTouch insoles have shipped. You can check its progress anytime on our order tracking page.",
       badge: 'SHIPPED',
     }) +
     spacer(8) +
@@ -149,9 +149,10 @@ export function buildShippingConfirmationEmail({
       </table>
     `) +
     spacer(12) +
-    trackingInfo({ carrier, trackingNumber, trackingUrl, estimatedDelivery }) +
-    spacer(8) +
-    ctaButton('Track My Package', trackingUrl || `${base}/track-order`) +
+    // Carrier / tracking number / carrier link are intentionally omitted from customer emails for now
+    // (carrier, trackingNumber, trackingUrl are accepted but unused). The CTA goes to our own track-order page.
+    (estimatedDelivery ? trackingInfo({ estimatedDelivery }) + spacer(8) : '') +
+    ctaButton('Track My Order', `${base}/track-order`) +
     (items && items.length > 0 ? (
       divider() +
       spacer(8) +
