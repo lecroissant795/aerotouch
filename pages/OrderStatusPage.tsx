@@ -109,7 +109,11 @@ export const OrderStatusPage: React.FC = () => {
 
       const mappedResult: OrderDetails = {
         orderNumber: data.orderNumber || orderNumber,
-        status: data.status === 'Shipped' ? 'Out for Delivery' : (data.status || 'Processing'),
+        status: data.status === 'Shipped'
+          ? 'Out for Delivery'
+          : data.status === 'Out for Delivery'
+            ? (order.shippingAddress?.country ? `Arrive to ${order.shippingAddress.country}` : 'Arrive to Your Country')
+            : (data.status || 'Processing'),
         estimatedDelivery: data.estimatedDelivery || 'Calculating...',
         // Carrier / tracking details are intentionally not shown to customers for now.
         customerName: order.shippingAddress?.name || 'N/A',

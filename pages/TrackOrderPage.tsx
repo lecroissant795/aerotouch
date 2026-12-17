@@ -91,7 +91,11 @@ export const TrackOrderPage: React.FC = () => {
         items,
         total: formatMoney(totalMoney),
         // Keep the headline status consistent with the renamed timeline step.
-        status: status === 'Shipped' ? 'Out for Delivery' : status,
+        status: status === 'Shipped'
+          ? 'Out for Delivery'
+          : status === 'Out for Delivery'
+            ? (addr?.country ? `Arrive to ${addr.country}` : 'Arrive to Your Country')
+            : status,
         estimatedDelivery: data.estimatedDelivery || 'Updates coming soon',
         // Carrier / tracking details are intentionally not shown to customers for now.
         customerName: addr?.name || null,
