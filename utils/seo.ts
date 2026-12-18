@@ -21,8 +21,8 @@ type SeoPayload = {
 };
 
 const SITE_NAME = 'AeroTouch';
-const DEFAULT_TITLE = 'AeroTouch | Unlock Your Potential';
-const DEFAULT_DESCRIPTION = 'Premium athletic insoles for peak performance.';
+const DEFAULT_TITLE = 'AeroTouch | Every Step, A Massage';
+const DEFAULT_DESCRIPTION = 'AeroTouch | Every Step, A Massage';
 const DEFAULT_IMAGE = '/favicon.svg';
 
 function sanitizeText(input: string): string {
