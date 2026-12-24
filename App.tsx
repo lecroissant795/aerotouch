@@ -24,6 +24,7 @@ import { BestSellersPage } from './pages/BestSellersPage';
 import { CategoryPage } from './pages/CategoryPage';
 import { AccountPage } from './pages/AccountPage';
 import { TrackOrderPage } from './pages/TrackOrderPage';
+import { AdminOrdersPage } from './pages/AdminOrdersPage';
 import { OrderStatusPage } from './pages/OrderStatusPage';
 import { ViewOrderPage } from './pages/ViewOrderPage';
 import { ReturnsExchangePage } from './pages/ReturnsExchangePage';
@@ -965,6 +966,10 @@ function AppShell() {
 
         {page === Page.TRACK_ORDER && (
           <TrackOrderPage />
+        )}
+
+        {page === Page.ADMIN_ORDERS && (
+          <AdminOrdersPage />
         )}
 
         {page === Page.ORDER_STATUS && (

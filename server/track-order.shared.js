@@ -13,6 +13,7 @@ import {
   getShopifyAdminAccessToken,
   readShopifyConfig,
 } from './shopify-admin.shared.js'
+import { STAGE_STATUS, getProgress } from './order-progress.shared.js'
 
 const ORDER_NUMBER_RE = /^[A-Za-z0-9-]{1,24}$/
 const EMAIL_RE = /^[^\s"'\\:()<>,;]{1,64}@[^\s"'\\:()<>,;@]{1,255}$/
@@ -214,7 +215,19 @@ export async function handleTrackOrderRequest(body, getEnv) {
       return { status: 404, body: { error: 'Order not found. Please check your details.' } }
     }
 
-    const { status, stage } = deriveStatusDetail(order)
+    let { status, stage } = deriveStatusDetail(order)
+
+    // Manual progress set from the admin app wins over Shopify's fulfillment data,
+    // except for cancelled/refunded orders. Fails soft: no override if Supabase is unavailable.
+    let manualEstimate = null
+    if (stage !== 'cancelled' && stage !== 'refunded') {
+      const manual = await getProgress(getEnv, order.name)
+      if (manual && STAGE_STATUS[manual.stage]) {
+        stage = manual.stage
+        status = STAGE_STATUS[manual.stage]
+        manualEstimate = manual.estimated_delivery || null
+      }
+    }
     // Status is derived above from the full data; strip carrier/tracking before it leaves the server
     // so it can't be read from the network tab. Remove this to expose tracking again.
     const publicOrder = {
@@ -228,7 +241,7 @@ export async function handleTrackOrderRequest(body, getEnv) {
         email: order.email,
         status,
         stage,
-        estimatedDelivery: deriveEstimate(status, order),
+        estimatedDelivery: stage === 'delivered' ? 'Delivered' : manualEstimate || deriveEstimate(status, order),
         rawData: publicOrder,
       },
     }

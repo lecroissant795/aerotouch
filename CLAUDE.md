@@ -94,6 +94,13 @@ Both endpoints share the Shopify Admin API helper in `server/shopify-admin.share
 
 On popup submit, the server mints a real single-use 20%-off Shopify code (`WELCOME-XXXXXX`, 30-day expiry) via `discountCodeBasicCreate`, then emails it via Resend.
 
+### Admin Orders App (`/admin/orders`, `api/admin-orders.js`)
+
+Hidden, password-protected page (not linked anywhere, `noindex`) listing Shopify orders and letting you set the shipping progress customers see. Logic: `server/admin-orders.shared.js`; overrides stored in Supabase table `order_shipping_progress` (migration `utils/supabase/migrations/20261218_order_shipping_progress.sql`, helper `server/order-progress.shared.js`). Runs under plain `npm run dev` (Vite middleware) and Vercel.
+
+- Env (server-only): **`ADMIN_PASSWORD`** (sent as `x-admin-password`; if unset the API returns 503), plus the existing Shopify Admin vars (`read_orders`) and `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`.
+- Stages: Processing, Out for Delivery (`shipped`), Arrive to {country} (`out_for_delivery`), Delivered. "Automatic" deletes the row and falls back to Shopify's fulfillment data.
+- `/api/track-order` reads the override by order name (e.g. `#1002`) and it wins over Shopify, except for cancelled/refunded orders. If Supabase is unavailable it silently falls back to Shopify.
 - Carrier/tracking data is stripped from the `/api/track-order` response and the customer pages (dropshipping origin is intentionally not exposed).
 
 ### Welcome-Series Drip (`api/cron/welcome-series.js`)
