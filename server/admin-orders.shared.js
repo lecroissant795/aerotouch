@@ -37,7 +37,7 @@ const ORDERS_QUERY = `
           displayFulfillmentStatus
           displayFinancialStatus
           currentTotalPriceSet { presentmentMoney { amount currencyCode } }
-          shippingAddress { name city country }
+          shippingAddress { name address1 city country }
           lineItems(first: 5) { edges { node { title quantity } } }
         }
       }
@@ -75,6 +75,7 @@ function toOrderRow(node, progress) {
     financialStatus: node.displayFinancialStatus,
     total: total ? { amount: total.amount, currencyCode: total.currencyCode } : null,
     customerName: node.shippingAddress?.name || null,
+    address1: node.shippingAddress?.address1 || null,
     city: node.shippingAddress?.city || null,
     country: node.shippingAddress?.country || null,
     items: (node.lineItems?.edges || []).map((e) => ({ title: e.node.title, quantity: e.node.quantity })),

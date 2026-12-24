@@ -12,6 +12,7 @@ interface AdminOrder {
   financialStatus: string;
   total: { amount: string; currencyCode: string } | null;
   customerName: string | null;
+  address1: string | null;
   city: string | null;
   country: string | null;
   items: { title: string; quantity: number }[];
@@ -40,6 +41,41 @@ const stageLabel = (stage: Stage | 'auto', country: string | null) => {
 };
 
 const STAGES: Stage[] = ['processing', 'shipped', 'out_for_delivery', 'delivered'];
+
+/**
+ * Quick-pick wording for the Note field, per stage. Known order details (country, city, address)
+ * are filled in; anything unknown stays in [brackets] and is selected for typing after a click.
+ */
+const noteSuggestions = (stage: Stage | 'auto', order: AdminOrder): string[] => {
+  const country = order.country || '[Country]';
+  const place = [order.city, order.country].filter(Boolean).join(', ') || '[City, Country]';
+  const address = [order.address1, order.city, order.country].filter(Boolean).join(', ') || '[Address]';
+  switch (stage) {
+    case 'processing':
+      return ['Label Created', 'Warehouse Processing', 'Packing'];
+    case 'shipped':
+      return [
+        `Pre-shipment sent to ${country}`,
+        'Departed from Warehouse',
+        'Arrived at EQuick Operation Center',
+        'Departed from EQuick Operation Center',
+        'Arrived at Original Airport',
+        'Departed at Original Airport',
+      ];
+    case 'out_for_delivery':
+      return [
+        `Arrived at International airport ${place}`,
+        'Released from Customs',
+        'Handed over to final mile carrier',
+        'Picked up [Airport]',
+        `Your parcel is in transit to delivery depot ${order.city || '[City]'}`,
+      ];
+    case 'delivered':
+      return [`Delivered to ${address}`];
+    default:
+      return [];
+  }
+};
 
 const formatMoney = (money: AdminOrder['total']) => {
   if (!money) return '';
@@ -176,6 +212,18 @@ export const AdminOrdersPage: React.FC = () => {
       (d.stage !== 'auto' &&
         (d.estimatedDelivery.trim() !== savedEst || d.note.trim() !== savedNote(order, d.stage)))
     );
+  };
+
+  /** Fill the note from a suggestion, then focus it and select any [placeholder] left to fill in. */
+  const applySuggestion = (order: AdminOrder, text: string) => {
+    updateDraft(order, { note: text.slice(0, NOTE_MAX_LENGTH) });
+    requestAnimationFrame(() => {
+      const input = document.getElementById(`note-${order.name}`) as HTMLInputElement | null;
+      if (!input) return;
+      input.focus();
+      const match = /\[[^\]]+\]/.exec(input.value);
+      if (match) input.setSelectionRange(match.index, match.index + match[0].length);
+    });
   };
 
   const handleSave = async (order: AdminOrder) => {
@@ -350,6 +398,7 @@ export const AdminOrdersPage: React.FC = () => {
                   <label className="block">
                     <span className="block text-xs font-medium text-slate-500 mb-1">Note (optional)</span>
                     <input
+                      id={`note-${order.name}`}
                       value={d.note}
                       onChange={(e) => updateDraft(order, { note: e.target.value })}
                       disabled={d.stage === 'auto'}
@@ -377,6 +426,22 @@ export const AdminOrdersPage: React.FC = () => {
                     {savingName === order.name ? 'Saving...' : savedName === order.name ? 'Saved ✓' : 'Save'}
                   </button>
                 </div>
+
+                {noteSuggestions(d.stage, order).length > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-slate-500">Note suggestions:</span>
+                    {noteSuggestions(d.stage, order).map((text) => (
+                      <button
+                        key={text}
+                        type="button"
+                        onClick={() => applySuggestion(order, text)}
+                        className="text-xs px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:border-brand-orange hover:text-brand-orange transition-colors text-left"
+                      >
+                        {text}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })}
