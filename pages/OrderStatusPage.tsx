@@ -142,19 +142,19 @@ export const OrderStatusPage: React.FC = () => {
           { 
             label: 'Processing', 
             date: data.status !== 'Cancelled' && data.status !== 'Refunded' ? 'In progress' : null,
-            completed: data.status !== 'Cancelled' && data.status !== 'Refunded', 
+            completed: ['shipped', 'out_for_delivery', 'delivered'].includes(data.stage),
             icon: Package 
           },
           { 
             label: 'Out for Delivery',
             date: ['shipped', 'out_for_delivery', 'delivered'].includes(data.stage) ? 'In transit' : null,
-            completed: ['shipped', 'out_for_delivery', 'delivered'].includes(data.stage),
+            completed: data.stage === 'out_for_delivery' || data.stage === 'delivered',
             icon: Truck 
           },
           { 
             label: order.shippingAddress?.country ? `Arrive to ${order.shippingAddress.country}` : 'Arrive to Your Country',
             date: null,
-            completed: data.stage === 'out_for_delivery' || data.stage === 'delivered',
+            completed: data.stage === 'delivered',
             icon: Truck 
           },
           { 

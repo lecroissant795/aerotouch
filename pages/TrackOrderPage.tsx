@@ -104,9 +104,11 @@ export const TrackOrderPage: React.FC = () => {
         destination: addr ? [addr.city, addr.province, addr.country].filter(Boolean).join(', ') : null,
         steps: [
           { label: 'Order Placed', date: fmtDate(order.createdAt), completed: true, icon: CheckCircle },
-          { label: 'Processing', date: null, completed: !inactive, icon: Package },
-          { label: 'Out for Delivery', date: shippedOrBeyond ? shippedDate : null, completed: shippedOrBeyond, icon: Truck },
-          { label: addr?.country ? `Arrive to ${addr.country}` : 'Arrive to Your Country', date: null, completed: outOrDelivered, icon: Truck },
+          // A step is "completed" only once the order has moved past it; the first non-completed step
+          // is drawn as the orange "current" circle, so it sits on the stage that is being shown.
+          { label: 'Processing', date: null, completed: !inactive && shippedOrBeyond, icon: Package },
+          { label: 'Out for Delivery', date: shippedOrBeyond ? shippedDate : null, completed: outOrDelivered, icon: Truck },
+          { label: addr?.country ? `Arrive to ${addr.country}` : 'Arrive to Your Country', date: null, completed: stage === 'delivered', icon: Truck },
           { label: 'Delivered', date: deliveredDate, completed: stage === 'delivered', icon: CheckCircle },
         ],
       };
