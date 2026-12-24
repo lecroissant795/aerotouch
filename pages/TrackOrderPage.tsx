@@ -63,6 +63,8 @@ export const TrackOrderPage: React.FC = () => {
       const shippedDate = fmtDate(earliest(activeFulfillments.map((f: any) => f.inTransitAt || f.createdAt)));
       const deliveredDate = stage === 'delivered' ? fmtDate(latest(activeFulfillments.map((f: any) => f.deliveredAt))) : null;
       const unshipped = status === 'Partially Shipped';
+      // Admin-written notes, one per stage, shown as grey text under that step.
+      const notes: Record<string, string> = data.notes && typeof data.notes === 'object' ? data.notes : {};
 
       const formatMoney = (money?: { amount?: string; currencyCode?: string } | null) => {
         if (!money?.amount) return null;
@@ -106,10 +108,10 @@ export const TrackOrderPage: React.FC = () => {
           { label: 'Order Placed', date: fmtDate(order.createdAt), completed: true, icon: CheckCircle },
           // A step is "completed" only once the order has moved past it; the first non-completed step
           // is drawn as the orange "current" circle, so it sits on the stage that is being shown.
-          { label: 'Processing', date: null, completed: !inactive && shippedOrBeyond, icon: Package },
-          { label: 'Out for Delivery', date: shippedOrBeyond ? shippedDate : null, completed: outOrDelivered, icon: Truck },
-          { label: addr?.country ? `Arrive to ${addr.country}` : 'Arrive to Your Country', date: null, completed: stage === 'delivered', icon: Truck },
-          { label: 'Delivered', date: deliveredDate, completed: stage === 'delivered', icon: CheckCircle },
+          { label: 'Processing', date: null, note: notes.processing, completed: !inactive && shippedOrBeyond, icon: Package },
+          { label: 'Out for Delivery', date: shippedOrBeyond ? shippedDate : null, note: notes.shipped, completed: outOrDelivered, icon: Truck },
+          { label: addr?.country ? `Arrive to ${addr.country}` : 'Arrive to Your Country', date: null, note: notes.out_for_delivery, completed: stage === 'delivered', icon: Truck },
+          { label: 'Delivered', date: deliveredDate, note: notes.delivered, completed: stage === 'delivered', icon: CheckCircle },
         ],
       };
 
@@ -265,6 +267,7 @@ export const TrackOrderPage: React.FC = () => {
                             <div className="text-left md:text-center">
                             <p className={`font-bold text-sm ${isCompleted || isCurrent ? 'text-brand-dark' : 'text-slate-400'}`}>{step.label}</p>
                             {step.date && <p className="text-xs text-slate-500 mt-0.5">{step.date}</p>}
+                            {step.note && <p className="text-xs text-slate-500 mt-0.5 max-w-[10rem] md:mx-auto break-words">{step.note}</p>}
                             </div>
                         </div>
                         );

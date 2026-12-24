@@ -220,12 +220,14 @@ export async function handleTrackOrderRequest(body, getEnv) {
     // Manual progress set from the admin app wins over Shopify's fulfillment data,
     // except for cancelled/refunded orders. Fails soft: no override if Supabase is unavailable.
     let manualEstimate = null
+    let manualNotes = null
     if (stage !== 'cancelled' && stage !== 'refunded') {
       const manual = await getProgress(getEnv, order.name)
       if (manual && STAGE_STATUS[manual.stage]) {
         stage = manual.stage
         status = STAGE_STATUS[manual.stage]
         manualEstimate = manual.estimated_delivery || null
+        manualNotes = manual.notes && typeof manual.notes === 'object' ? manual.notes : null
       }
     }
     // Status is derived above from the full data; strip carrier/tracking before it leaves the server
@@ -241,6 +243,7 @@ export async function handleTrackOrderRequest(body, getEnv) {
         email: order.email,
         status,
         stage,
+        notes: manualNotes || {},
         estimatedDelivery: stage === 'delivered' ? 'Delivered' : manualEstimate || deriveEstimate(status, order),
         rawData: publicOrder,
       },

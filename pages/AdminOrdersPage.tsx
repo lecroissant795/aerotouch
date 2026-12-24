@@ -15,13 +15,16 @@ interface AdminOrder {
   city: string | null;
   country: string | null;
   items: { title: string; quantity: number }[];
-  progress: { stage: Stage; estimatedDelivery: string | null; updatedAt: string } | null;
+  progress: { stage: Stage; estimatedDelivery: string | null; notes: Record<string, string>; updatedAt: string } | null;
 }
 
 interface Draft {
   stage: Stage | 'auto';
+  note: string;
   estimatedDelivery: string;
 }
+
+const NOTE_MAX_LENGTH = 140;
 
 const PASSWORD_KEY = 'aerotouch_admin_pw';
 
@@ -153,8 +156,13 @@ export const AdminOrdersPage: React.FC = () => {
   const draftFor = (order: AdminOrder): Draft =>
     drafts[order.name] ?? {
       stage: order.progress?.stage ?? 'auto',
+      note: order.progress?.notes?.[order.progress.stage] ?? '',
       estimatedDelivery: order.progress?.estimatedDelivery ?? '',
     };
+
+  /** The note saved for a given stage (each stage keeps its own note). */
+  const savedNote = (order: AdminOrder, stage: Draft['stage']) =>
+    stage === 'auto' ? '' : order.progress?.notes?.[stage] ?? '';
 
   const updateDraft = (order: AdminOrder, patch: Partial<Draft>) =>
     setDrafts((prev) => ({ ...prev, [order.name]: { ...draftFor(order), ...patch } }));
@@ -163,7 +171,11 @@ export const AdminOrdersPage: React.FC = () => {
     const d = draftFor(order);
     const savedStage = order.progress?.stage ?? 'auto';
     const savedEst = order.progress?.estimatedDelivery ?? '';
-    return d.stage !== savedStage || (d.stage !== 'auto' && d.estimatedDelivery.trim() !== savedEst);
+    return (
+      d.stage !== savedStage ||
+      (d.stage !== 'auto' &&
+        (d.estimatedDelivery.trim() !== savedEst || d.note.trim() !== savedNote(order, d.stage)))
+    );
   };
 
   const handleSave = async (order: AdminOrder) => {
@@ -173,7 +185,7 @@ export const AdminOrdersPage: React.FC = () => {
     try {
       const { ok, data } = await api(password, {
         method: 'POST',
-        body: JSON.stringify({ orderName: order.name, stage: d.stage, estimatedDelivery: d.estimatedDelivery }),
+        body: JSON.stringify({ orderName: order.name, stage: d.stage, estimatedDelivery: d.estimatedDelivery, note: d.note }),
       });
       if (!ok) {
         setError(data.error || 'Could not save.');
@@ -185,7 +197,12 @@ export const AdminOrdersPage: React.FC = () => {
             ? {
                 ...o,
                 progress: data.progress
-                  ? { stage: data.progress.stage, estimatedDelivery: data.progress.estimatedDelivery, updatedAt: new Date().toISOString() }
+                  ? {
+                      stage: data.progress.stage,
+                      estimatedDelivery: data.progress.estimatedDelivery,
+                      notes: data.progress.notes || {},
+                      updatedAt: new Date().toISOString(),
+                    }
                   : null,
               }
             : o
@@ -313,18 +330,33 @@ export const AdminOrdersPage: React.FC = () => {
                   </ul>
                 </div>
 
-                <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+                <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-[1fr_1.2fr_1fr_auto] gap-3 items-end">
                   <label className="block">
                     <span className="block text-xs font-medium text-slate-500 mb-1">Progress shown to customer</span>
                     <select
                       value={d.stage}
-                      onChange={(e) => updateDraft(order, { stage: e.target.value as Draft['stage'] })}
+                      onChange={(e) => {
+                        // Each stage keeps its own note, so show the note saved for the stage just picked.
+                        const stage = e.target.value as Draft['stage'];
+                        updateDraft(order, { stage, note: savedNote(order, stage) });
+                      }}
                       className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange"
                     >
                       {(['auto', ...STAGES] as const).map((s) => (
                         <option key={s} value={s}>{stageLabel(s, order.country)}</option>
                       ))}
                     </select>
+                  </label>
+                  <label className="block">
+                    <span className="block text-xs font-medium text-slate-500 mb-1">Note (optional)</span>
+                    <input
+                      value={d.note}
+                      onChange={(e) => updateDraft(order, { note: e.target.value })}
+                      disabled={d.stage === 'auto'}
+                      maxLength={NOTE_MAX_LENGTH}
+                      placeholder="Shown under this step"
+                      className="w-full px-3 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange disabled:bg-slate-50 disabled:text-slate-400"
+                    />
                   </label>
                   <label className="block">
                     <span className="block text-xs font-medium text-slate-500 mb-1">Estimated delivery (optional)</span>

@@ -9,6 +9,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 const TABLE = 'order_shipping_progress'
+export const NOTE_MAX_LENGTH = 140
 
 /** Stages an admin can set. Same values as the `stage` returned by /api/track-order. */
 export const PROGRESS_STAGES = ['processing', 'shipped', 'out_for_delivery', 'delivered']
@@ -58,25 +59,41 @@ export async function getProgressMany(getEnv, orderNames) {
   return result
 }
 
-/** Upsert a manual stage. @returns {Promise<{ ok: true } | { error: string }>} */
-export async function setProgress(getEnv, { orderName, stage, estimatedDelivery }) {
+/**
+ * Upsert a manual stage. `note` is the grey text shown under THIS stage on the customer timeline;
+ * notes for other stages are kept, so earlier steps keep their note as the order moves forward.
+ * @returns {Promise<{ ok: true, notes: Record<string, string> } | { error: string }>}
+ */
+export async function setProgress(getEnv, { orderName, stage, estimatedDelivery, note }) {
   const client = getClient(getEnv)
   if (!client) return { error: 'Supabase is not configured (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY).' }
   if (!PROGRESS_STAGES.includes(stage)) return { error: 'Invalid stage.' }
-  const { error } = await client.from(TABLE).upsert(
-    {
-      order_name: orderName,
-      stage,
-      estimated_delivery: estimatedDelivery || null,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'order_name' }
-  )
+
+  const existing = await getProgress(getEnv, orderName)
+  const notes = existing?.notes && typeof existing.notes === 'object' ? { ...existing.notes } : {}
+  const trimmed = String(note ?? '').trim().slice(0, NOTE_MAX_LENGTH)
+  if (trimmed) notes[stage] = trimmed
+  else delete notes[stage]
+
+  const row = {
+    order_name: orderName,
+    stage,
+    estimated_delivery: estimatedDelivery || null,
+    updated_at: new Date().toISOString(),
+  }
+  // Only write `notes` when there is something to store or the column exists, so saving without
+  // notes still works before the notes migration has been run.
+  if (Object.keys(notes).length || existing?.notes !== undefined) row.notes = notes
+
+  const { error } = await client.from(TABLE).upsert(row, { onConflict: 'order_name' })
   if (error) {
     console.error('order_shipping_progress upsert error:', error.message)
+    if (error.code === 'PGRST204' || /notes/i.test(error.message || '')) {
+      return { error: 'Notes need the Supabase migration 20261225_order_shipping_progress_notes.sql.' }
+    }
     return { error: 'Could not save progress.' }
   }
-  return { ok: true }
+  return { ok: true, notes }
 }
 
 /** Remove the override so the order goes back to automatic (Shopify-derived) status. */
