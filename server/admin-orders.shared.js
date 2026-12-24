@@ -37,7 +37,7 @@ const ORDERS_QUERY = `
           displayFulfillmentStatus
           displayFinancialStatus
           currentTotalPriceSet { presentmentMoney { amount currencyCode } }
-          shippingAddress { name city country }
+          shippingAddress { name address1 city country }
           lineItems(first: 5) { edges { node { title quantity } } }
         }
       }
@@ -75,11 +75,17 @@ function toOrderRow(node, progress) {
     financialStatus: node.displayFinancialStatus,
     total: total ? { amount: total.amount, currencyCode: total.currencyCode } : null,
     customerName: node.shippingAddress?.name || null,
+    address1: node.shippingAddress?.address1 || null,
     city: node.shippingAddress?.city || null,
     country: node.shippingAddress?.country || null,
     items: (node.lineItems?.edges || []).map((e) => ({ title: e.node.title, quantity: e.node.quantity })),
     progress: progress
-      ? { stage: progress.stage, estimatedDelivery: progress.estimated_delivery, updatedAt: progress.updated_at }
+      ? {
+          stage: progress.stage,
+          estimatedDelivery: progress.estimated_delivery,
+          notes: progress.notes && typeof progress.notes === 'object' ? progress.notes : {},
+          updatedAt: progress.updated_at,
+        }
       : null,
   }
 }
@@ -136,9 +142,13 @@ async function updateProgress(body, getEnv) {
   if (!PROGRESS_STAGES.includes(stage)) return { status: 400, body: { error: 'Invalid stage.' } }
 
   const estimatedDelivery = String(input.estimatedDelivery ?? '').trim().slice(0, 80)
-  const result = await setProgress(getEnv, { orderName, stage, estimatedDelivery })
+  const note = String(input.note ?? '')
+  const result = await setProgress(getEnv, { orderName, stage, estimatedDelivery, note })
   if (result.error) return { status: 500, body: { error: result.error } }
-  return { status: 200, body: { ok: true, progress: { stage, estimatedDelivery: estimatedDelivery || null } } }
+  return {
+    status: 200,
+    body: { ok: true, progress: { stage, estimatedDelivery: estimatedDelivery || null, notes: result.notes } },
+  }
 }
 
 /**
