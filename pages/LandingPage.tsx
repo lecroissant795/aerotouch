@@ -6,7 +6,7 @@ import { SeasonalBanner } from '../components/SeasonalBanner';
 import { ProductCard } from '../components/ProductCard';
 import { Newsletter } from '../components/Newsletter';
 import { TrustedPartners } from '../components/TrustedPartners';
-import { PressLogos } from '../components/PressLogos';
+// import { PressLogos } from '../components/PressLogos';
 import { Product, BundleKit } from '../types';
 import { mapShopifyProduct } from '../utils/mapper';
 import { fetchAllProducts } from '../utils/productFetcher';
@@ -294,7 +294,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onProductSelect, onQui
 
       <Features />
       <SeasonalBanner onShopSaleClick={onShopSaleClick} />
-      <PressLogos />
+      {/* Press logo marquee hidden for now. To restore, uncomment this and the PressLogos import. */}
+      {/* <PressLogos /> */}
       <TrustedPartners onShopSaleClick={onShopSaleClick} />
 
       {/* Facebook-style Video Reviews Section */}
